@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="ru" data-th="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121016"><title>Koda SC</title>
+<style>
+:root{--h:265;color-scheme:dark;--sp:cubic-bezier(.34,1.56,.64,1);--pri:hsl(var(--h) 85% 80%);--onpri:hsl(var(--h) 60% 17%);--pc:hsl(var(--h) 38% 27%);--onpc:hsl(var(--h) 90% 90%);--bg:hsl(var(--h) 16% 8%);--s2:hsl(var(--h) 14% 14%);--s3:hsl(var(--h) 14% 20%);--on:hsl(var(--h) 20% 91%);--ov:hsl(var(--h) 12% 72%);--ol:hsl(var(--h) 8% 42%)}
+[data-th=amoled]{--bg:#000;--s2:hsl(var(--h) 10% 8%);--s3:hsl(var(--h) 10% 14%)}
+[data-th=light]{color-scheme:light;--pri:hsl(var(--h) 55% 40%);--onpri:#fff;--pc:hsl(var(--h) 70% 90%);--onpc:hsl(var(--h) 60% 15%);--bg:hsl(var(--h) 30% 97%);--s2:hsl(var(--h) 25% 93%);--s3:hsl(var(--h) 25% 88%);--on:hsl(var(--h) 20% 12%);--ov:hsl(var(--h) 10% 35%);--ol:hsl(var(--h) 10% 65%)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--on);font:16px/1.4 Roboto,"Google Sans",system-ui,sans-serif;overflow:hidden;transition:background-color .6s}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+button,a{font:inherit;color:inherit;border:0;background:none;text-decoration:none;transition:transform .3s var(--sp)}
+button:active,a:active{transform:scale(.88)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:.3}}
+@keyframes q{to{height:16px}}
+header{padding:calc(env(safe-area-inset-top) + 4px) 16px 4px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.bar span{font-size:14px;color:var(--ov)}
+h1{font:700 34px/40px Roboto,sans-serif;letter-spacing:-.5px}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center}
+#sb{display:flex;align-items:center;gap:12px;height:56px;border-radius:28px;background:var(--s3);padding:0 20px;color:var(--ov);animation:in .4s var(--sp)}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--on);font:inherit}
+main{flex:1;overflow-y:auto;padding:8px 0 210px}
+.it{position:relative;margin:2px 8px;border-radius:24px;overflow:hidden;touch-action:pan-y;animation:in .45s var(--sp) both;animation-delay:calc(var(--i)*35ms)}
+.rw{position:relative;display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;background:var(--bg);transition:transform .45s var(--sp),background-color .3s}
+.it.on .rw{background:var(--pc);color:var(--onpc)}
+.sw{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px}
+.sr{background:var(--pc);color:var(--onpc)}
+.sl{background:var(--pri);color:var(--onpri);justify-content:flex-end}
+.cv{position:relative;flex:none;width:56px;height:56px;display:grid;place-items:center;font-weight:700;font-size:22px;background:linear-gradient(135deg,hsl(var(--h) 45% 34%),hsl(calc(var(--h) + 45) 45% 22%));color:hsl(var(--h) 80% 90%);transition:clip-path .7s var(--sp)}
+.cv>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.spin,.spin>*{animation:sp 28s linear infinite paused}
+.spin>*{inset:-21%;width:142%;height:142%;animation-direction:reverse}
+.playing .spin,.playing .spin>*{animation-play-state:running}
+.tx{flex:1;min-width:0}
+.tx b,.tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx b{font-weight:600}.tx span{font-size:14px;color:var(--ov)}.on .tx span{color:inherit;opacity:.75}
+small{font-size:12px;color:var(--ov)}.on small{color:inherit}
+.eq{display:none;align-items:flex-end;gap:2px;height:16px}.on .eq{display:flex}
+.eq u{width:3px;height:4px;border-radius:2px;background:currentColor;animation:q .8s ease-in-out infinite alternate paused}
+.playing .eq u{animation-play-state:running}.eq u:nth-child(2){animation-delay:-.3s}.eq u:nth-child(3){animation-delay:-.55s}
+.em{text-align:center;color:var(--ov);padding:56px 24px}
+.ld{width:56px;height:56px;margin:72px auto;background:var(--pri);transition:clip-path .8s var(--sp);animation:sp 3s linear infinite}
+#dock{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:3}
+#dock>*{pointer-events:auto}
+#mini{width:100%;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border-radius:40px;background:var(--s3);touch-action:none;box-shadow:0 4px 24px #0005;transition:transform .5s var(--sp),background-color .6s;animation:in .5s var(--sp)}
+#mini .cv{width:52px;height:52px;font-size:20px}
+.pg{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--pri)}
+.fl{background:var(--pri);color:var(--onpri)}
+#mplay{transition:transform .3s var(--sp),border-radius .5s var(--sp)}.playing #mplay{border-radius:16px}
+#nav{display:flex;gap:4px;padding:6px;border-radius:32px;background:var(--s3);box-shadow:0 4px 24px #0005}
+.nv{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:24px;color:var(--ov);font-weight:600;font-size:14px;transition:background-color .3s,padding .45s var(--sp),color .3s,transform .3s var(--sp)}
+.nv i{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-style:normal;transition:max-width .45s var(--sp),opacity .3s}
+.nv.on{background:var(--pc);color:var(--onpc);padding:0 20px}.nv.on i{max-width:96px;opacity:1}
+#full{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);transform:translateY(105%);transition:transform .55s cubic-bezier(.2,0,0,1),background-color .6s}
+#full.open{transform:none}
+#ftop{touch-action:none}
+#cw{width:min(100%,38vh);margin:8px auto 20px;transition:transform .5s var(--sp)}
+#cw.pop{animation:pop .6s var(--sp)}
+.art{width:100%;height:auto;aspect-ratio:1;font-size:96px}
+#full h2{font:700 26px/32px Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#full p{color:var(--ov)}
+.acts{display:flex;gap:4px;margin-top:12px}
+.acts .ib{opacity:.6}.acts .on{opacity:1;color:var(--pri)}.acts .dim{opacity:.25}
+#wf{display:flex;align-items:center;gap:3px;height:64px;margin:16px 0 4px;touch-action:none}
+#wf i{flex:1;border-radius:3px;background:var(--s3);min-height:4px;transition:height .4s var(--sp),background-color .2s}#wf i.d{background:var(--pri)}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--ov)}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.ctl .ib.on{color:var(--pri)}
+.pp{width:104px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--pri);color:var(--onpri);transition:transform .3s var(--sp),border-radius .5s var(--sp)}
+.playing .pp{border-radius:24px}.pp svg{width:36px;height:36px}
+#scrim{position:fixed;inset:0;z-index:7;background:#0009;opacity:0;pointer-events:none;transition:opacity .3s}
+#cfg{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:88%;overflow-y:auto;padding:24px 20px calc(env(safe-area-inset-bottom) + 24px);border-radius:32px 32px 0 0;background:var(--s2);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,0,0,1),background-color .6s}
+.co #cfg{transform:none}.co #scrim{opacity:1;pointer-events:auto}
+#cfg h3{font:700 24px/32px Roboto,sans-serif}
+.lb{font-size:14px;font-weight:500;color:var(--ov);margin:16px 0 8px}
+.ch{padding:8px 16px;border-radius:16px;border:1px solid var(--ol);font-size:14px;margin:0 6px 8px 0;transition:background-color .3s,border-radius .4s var(--sp),transform .3s var(--sp)}
+.ch.on{background:var(--pc);color:var(--onpc);border-color:transparent;border-radius:8px}
+.sw2{width:40px;height:40px;border-radius:50%;margin:0 8px 8px 0;vertical-align:middle;background:hsl(var(--c) 70% 60%);transition:border-radius .4s var(--sp),transform .3s var(--sp)}
+.sw2.on{border-radius:12px;box-shadow:0 0 0 3px var(--s2),0 0 0 5px var(--pri)}
+.cidr{display:flex;gap:8px;align-items:center}
+#cidi{flex:1;min-width:0;padding:12px 16px;border-radius:16px;border:1px solid var(--ol);background:none;color:var(--on);font:13px monospace;outline:0}
+#cidi:focus{border-color:var(--pri)}
+.tb{padding:10px 14px;border-radius:20px;font-weight:600;font-size:14px;color:var(--pri)}
+.fn{font-size:12px;color:var(--ov);margin-top:16px}
+#snack{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 170px);z-index:9;padding:14px 20px;border-radius:16px;background:var(--on);color:var(--bg);font-size:14px;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .4s var(--sp);pointer-events:none}
+#snack.s{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head><body>
+<svg style="position:absolute;width:0;height:0"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></symbol>
+<symbol id="i-shuf" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></symbol>
+<symbol id="i-rep" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
+<symbol id="i-rep1" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></symbol>
+<symbol id="i-srch" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+<symbol id="i-top" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+</defs></svg>
+
+<header><div class="bar"><h1 id="ttl">Топ</h1><button class="ib" id="cfgb" aria-label="Оформление"><svg><use href="#i-tune"/></svg></button></div>
+<label id="sb" hidden><svg><use href="#i-srch"/></svg><input id="q" type="search" placeholder="Поиск на SoundCloud" enterkeyhint="search"></label></header>
+<main id="lst"></main>
+
+<div id="dock">
+<div id="mini" hidden><div class="pg" id="mp"></div><div class="cv spin" id="mcv"></div><div class="tx"><b id="mt"></b><span id="ma"></span></div><button class="ib fl pl" id="mplay" aria-label="Пуск"><svg><use href="#i-play"/></svg></button></div>
+<nav id="nav"><button class="nv on" data-t="top"><svg><use href="#i-top"/></svg><i>Топ</i></button><button class="nv" data-t="srch"><svg><use href="#i-srch"/></svg><i>Поиск</i></button><button class="nv" data-t="fav"><svg><use href="#i-heart"/></svg><i>Избранное</i></button></nav>
+</div>
+
+<section id="full"><div id="ftop"><div class="bar"><button class="ib" id="cl" aria-label="Свернуть"><svg><use href="#i-down"/></svg></button><span>Сейчас играет</span><i style="width:48px"></i></div>
+<div id="cw"><div class="cv spin art" id="fcv"></div></div></div>
+<h2 id="ft"></h2><p id="fa"></p>
+<div class="acts"><button class="ib" id="favb" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button><button class="ib" id="dlb" aria-label="Скачать"><svg><use href="#i-dl"/></svg></button><a class="ib" id="lnk" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud"><svg><use href="#i-ext"/></svg></a></div>
+<div id="wf"></div><div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+<div class="ctl"><button class="ib" id="shf" aria-label="Перемешать"><svg><use href="#i-shuf"/></svg></button><button class="ib" id="pv" aria-label="Назад"><svg><use href="#i-prev"/></svg></button><button class="pp pl" id="pp" aria-label="Пуск"><svg><use href="#i-play"/></svg></button><button class="ib" id="nx" aria-label="Вперёд"><svg><use href="#i-next"/></svg></button><button class="ib" id="rpt" aria-label="Повтор"><svg><use href="#i-rep"/></svg></button></div></section>
+
+<div id="scrim"></div>
+<div id="cfg"><h3>Оформление</h3>
+<p class="lb">Тема</p><div><button class="ch" data-k="th" data-v="dark">Тёмная</button><button class="ch" data-k="th" data-v="amoled">AMOLED</button><button class="ch" data-k="th" data-v="light">Светлая</button></div>
+<p class="lb">Цвет</p><div><button class="sw2" data-k="hue" data-v="265" style="--c:265" aria-label="Фиолетовый"></button><button class="sw2" data-k="hue" data-v="215" style="--c:215" aria-label="Синий"></button><button class="sw2" data-k="hue" data-v="170" style="--c:170" aria-label="Бирюзовый"></button><button class="sw2" data-k="hue" data-v="120" style="--c:120" aria-label="Зелёный"></button><button class="sw2" data-k="hue" data-v="60" style="--c:60" aria-label="Жёлтый"></button><button class="sw2" data-k="hue" data-v="25" style="--c:25" aria-label="Оранжевый"></button><button class="sw2" data-k="hue" data-v="340" style="--c:340" aria-label="Розовый"></button><button class="sw2" data-k="hue" data-v="300" style="--c:300" aria-label="Пурпурный"></button><button class="ch" data-k="dyn" data-v="1">Из обложки</button></div>
+<p class="lb">Форма обложек</p><div><button class="ch" data-k="sh" data-v="auto">Авто</button><button class="ch" data-k="sh" data-v="cookie">Куки</button><button class="ch" data-k="sh" data-v="flower">Цветок</button><button class="ch" data-k="sh" data-v="sunny">Солнце</button><button class="ch" data-k="sh" data-v="clover">Клевер</button><button class="ch" data-k="sh" data-v="burst">Взрыв</button><button class="ch" data-k="sh" data-v="squircle">Сквиркл</button><button class="ch" data-k="sh" data-v="circle">Круг</button></div>
+<p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
+<p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
+<div id="snack"></div><audio id="au" preload="auto"></audio>
+
+<script>
+const API='https://api-v2.soundcloud.com',AUTO=['cookie','flower','sunny','clover','squircle','burst'],N=40,
+SH={circle:()=>1,squircle:t=>.9/(Math.cos(t)**4+Math.sin(t)**4)**.25,cookie:t=>.9+.07*Math.cos(9*t),flower:t=>.74+.22*Math.cos(8*t),sunny:t=>{const c=Math.cos(8*t);return .84+.14*Math.sign(c)*Math.abs(c)**.6},clover:t=>.62+.36*Math.abs(Math.cos(2*t)),burst:t=>.74+.24*Math.abs(Math.cos(6*t))};
+// фигуры Material 3 Expressive: одинаковое число вершин, поэтому clip-path плавно перетекает из одной в другую
+document.head.appendChild(document.createElement('style')).textContent=Object.entries(SH).map(([k,f])=>'.s-'+k+'{clip-path:polygon('+Array.from({length:90},(_,i)=>{const t=i/90*6.2832,r=f(t)*49,a=t-1.5708;return(50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%'}).join(',')+')}').join('');
+
+let C=Object.assign({th:'dark',hue:265,dyn:1,sh:'auto',cid:''},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
+Q=[],L=[],I=-1,shuf=0,rep=0,tab='top',TOP=null,sw=0,dn=0,rq=0,ptk=0,tm,snt,li=0;
+const fmt=s=>s>0&&isFinite(s)?(s/60|0)+':'+('0'+(s%60|0)).slice(-2):'0:00',
+esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),
+hue=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)|0;return Math.abs(h)%360},
+hh=t=>hue(t.title+t.artist),
+shp=t=>'s-'+(C.sh=='auto'?AUTO[hh(t)%AUTO.length]:C.sh),
+cvIn=t=>'<span>'+esc((t.title||'♪')[0].toUpperCase())+'</span>'+(t.art?'<img src="'+esc(t.art)+'" onerror="this.remove()">':''),
+toast=m=>{snack.textContent=m;snack.classList.add('s');clearTimeout(snt);snt=setTimeout(()=>snack.classList.remove('s'),3200)},
+paintHue=h=>document.documentElement.style.setProperty('--h',h),
+theme=()=>paintHue(C.dyn&&Q[I]?hh(Q[I]):C.hue),
+isFav=t=>F.some(f=>f.id==t.id),
+favUI=()=>favb.classList.toggle('on',!!Q[I]&&isFav(Q[I])),
+cvc=()=>{const t=Q[I];if(!t)return;mcv.className='cv spin '+shp(t);fcv.className='cv spin art '+shp(t)},
+save=()=>localStorage.kc=JSON.stringify(C),
+okT=t=>t&&t.media&&t.media.transcodings&&t.media.transcodings.length&&t.policy!='BLOCK',
+norm=t=>({id:t.id,title:t.title||'',artist:t.user?t.user.username:'',art:(t.artwork_url||(t.user&&t.user.avatar_url)||'').replace('-large','-t500x500'),dur:(t.duration||0)/1000,dl:!!t.downloadable,ta:t.track_authorization,tc:t.media.transcodings,link:t.permalink_url,wave:t.waveform_url||''}),
+row=(t,i)=>'<div class="it'+(Q[I]&&Q[I].id==t.id?' on':'')+'" style="--i:'+Math.min(i,12)+'" data-i="'+i+'"><div class="sw sr"><svg><use href="#i-heart"/></svg></div><div class="sw sl"><svg><use href="#i-dl"/></svg></div><div class="rw"><div class="cv '+shp(t)+'" style="--h:'+hh(t)+'">'+cvIn(t)+'</div><div class="tx"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div><i class="eq"><u></u><u></u><u></u></i><small>'+fmt(t.dur)+'</small></div></div>',
+mark=()=>lst.querySelectorAll('.it').forEach((e,i)=>e.classList.toggle('on',!!Q[I]&&!!L[i]&&Q[I].id==L[i].id));
+setInterval(()=>{li++;document.querySelectorAll('.ld').forEach(e=>e.className='ld s-'+Object.keys(SH)[li%7])},900);
+
+// SoundCloud: публичный api-v2 (неофициальный). В APK запросы идут нативно, без CORS.
+async function cid(force){
+ if(C.cid&&!force)return C.cid;
+ const h=await(await fetch('https://soundcloud.com')).text(),
+ u=[...h.matchAll(/src="(https:\/\/a-v2\.sndcdn\.com\/assets\/[^"]+\.js)"/g)].map(m=>m[1]).reverse();
+ for(const s of u){const m=(await(await fetch(s)).text()).match(/client_id\s*:\s*"(\w{32})"/);if(m){C.cid=m[1];save();return m[1]}}
+ throw Error('client_id не найден, вставь его вручную в настройках')}
+async function api(p,o){
+ for(let n=0;n<2;n++){const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(n)})));
+  if(r.ok)return r.json();if(r.status!=401&&r.status!=403)break}
+ throw Error('SoundCloud не ответил, попробуй позже')}
+async function src(t){
+ const tc=t.tc.find(x=>x.format.protocol=='progressive')||t.tc.find(x=>x.format.protocol=='hls');
+ if(!tc)throw Error('Нет потока');
+ const r=await(await fetch(tc.url+(tc.url.includes('?')?'&':'?')+new URLSearchParams({client_id:await cid(),track_authorization:t.ta||''}))).json();
+ return r.url}
+// скачивание: только если автор включил загрузку
+async function dl(t){if(!t)return;if(!t.dl)return toast('Автор не разрешил скачивание');toast('Готовлю файл…');
+ try{const r=await(await fetch(API+'/tracks/'+t.id+'/download?client_id='+await cid())).json();if(!r.redirectUri)throw 0;location.href=r.redirectUri}catch(e){toast('Не удалось начать загрузку')}}
+
+function draw(a,e){L=a;lst.innerHTML=a.length?a.map(row).join(''):'<p class="em">'+e+'</p>'}
+async function view(){
+ if(tab=='fav')return draw(F,'Нажми сердечко в плеере или смахни трек вправо');
+ const id=++rq;lst.innerHTML='<div class="ld s-cookie"></div>';
+ try{let a;
+  if(tab=='top')a=TOP||(TOP=(await api('/charts',{kind:'top',genre:'soundcloud:genres:all-music',limit:40})).collection.map(x=>x.track).filter(okT).map(norm));
+  else{const s=q.value.trim();if(!s)return draw([],'Найди любой трек на SoundCloud');a=(await api('/search/tracks',{q:s,limit:40})).collection.filter(okT).map(norm)}
+  if(id==rq)draw(a,'Ничего не найдено')}
+ catch(e){if(id==rq)lst.innerHTML='<p class="em">'+esc(e.message=='Failed to fetch'?'Нет доступа к SoundCloud. В браузере мешает CORS, открой APK.':e.message)+'</p>'}}
+function go(t){tab=t;document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.t==t));ttl.textContent={top:'Топ',srch:'Поиск',fav:'Избранное'}[t];sb.hidden=t!='srch';view()}
+
+function toggleFav(t){if(!t)return;const i=F.findIndex(f=>f.id==t.id);i<0?F.unshift(t):F.splice(i,1);localStorage.kf=JSON.stringify(F);toast(i<0?'Добавлено в избранное':'Убрано из избранного');favUI();if(tab=='fav')view()}
+
+// цвет из обложки (если CDN отдаёт CORS), иначе цвет по названию
+function dyn(u,cb){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const x=document.createElement('canvas').getContext('2d');x.canvas.width=x.canvas.height=8;x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let b=0,h=0;for(let i=0;i<256;i+=4){const r=d[i],g=d[i+1],l=d[i+2],m=Math.max(r,g,l),s=m-Math.min(r,g,l);if(s>b){b=s;h=m==r?((g-l)/s+6)%6*60:m==g?((l-r)/s+2)*60:((r-g)/s+4)*60}}if(b>20)cb(Math.round(h))}catch(e){}};im.src=u}
+
+// волна: настоящая из SoundCloud, пока грузится — декоративная
+const paint=p=>[...wf.children].forEach((b,i)=>b.classList.toggle('d',i<p*N)),
+fr=e=>{const r=wf.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+function wave(t){let s=hh(t)+1;wf.innerHTML=Array.from({length:N},(_,i)=>{s=Math.imul(s,1103515245)+12345>>>0;return'<i style="height:'+(25+(s>>>16)%45+30*Math.abs(Math.sin(i/4)))+'%"></i>'}).join('');paint(0);
+ if(t.wave)fetch(t.wave.replace(/\.png.*$/,'.json')).then(r=>r.json()).then(o=>{if(Q[I]!=t)return;const a=o.samples,k=a.length/N,m=o.height||140;[...wf.children].forEach((b,i)=>{let v=0;for(let z=i*k|0;z<(i+1)*k;z++)v=Math.max(v,a[z]||0);b.style.height=Math.max(8,v/m*100)+'%'})}).catch(()=>{})}
+wf.onpointerdown=wf.onpointermove=e=>{if(e.type=='pointerdown'){dn=1;wf.setPointerCapture(e.pointerId)}if(dn){const p=fr(e);paint(p);cur.textContent=fmt(p*(au.duration||0))}};
+wf.onpointerup=e=>{if(dn){dn=0;if(au.duration)au.currentTime=fr(e)*au.duration}};wf.onpointercancel=()=>dn=0;
+
+function meta(){const t=Q[I];cvc();mcv.innerHTML=fcv.innerHTML=cvIn(t);
+ mt.textContent=ft.textContent=t.title;ma.textContent=fa.textContent=t.artist;mini.hidden=false;
+ theme();lnk.href=t.link||'#';favUI();dlb.classList.toggle('dim',!t.dl);
+ cw.classList.remove('pop');void cw.offsetWidth;cw.classList.add('pop');
+ cur.textContent='0:00';dur.textContent=fmt(t.dur);mp.style.width=0;wave(t);
+ if(C.dyn&&t.art)dyn(t.art,h=>{if(Q[I]==t)paintHue(h)});
+ if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'500x500'}]:[]})}
+async function play(i,a){if(a)Q=a;I=i;const t=Q[i],k=++ptk;meta();mark();
+ try{const u=await src(t);if(k!=ptk)return;au.src=u;await au.play()}
+ catch(e){if(k==ptk&&e.name!='AbortError')toast('Не удалось воспроизвести трек')}}
+function step(d){if(!Q.length)return;let n=I;if(shuf&&Q.length>1){do n=Math.random()*Q.length|0;while(n==I)}else n=(n+d+Q.length)%Q.length;play(n)}
+
+au.onplay=au.onpause=()=>{document.body.classList.toggle('playing',!au.paused);document.querySelectorAll('.pl use').forEach(u=>u.setAttribute('href',au.paused?'#i-play':'#i-pause'))};
+au.ontimeupdate=()=>{const d=au.duration||(Q[I]&&Q[I].dur)||0,p=d?au.currentTime/d:0;mp.style.width=p*100+'%';dur.textContent=fmt(d);if(!dn){paint(p);cur.textContent=fmt(au.currentTime)}};
+au.onended=()=>{if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1)};
+au.onerror=()=>toast('Не удалось воспроизвести трек');
+
+const tg=()=>au.paused?au.play().catch(()=>{}):au.pause();
+mplay.onclick=pp.onclick=tg;nx.onclick=()=>step(1);pv.onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
+shf.onclick=()=>shf.classList.toggle('on',!!(shuf^=1));
+rpt.onclick=()=>{rep=(rep+1)%3;rpt.classList.toggle('on',rep>0);rpt.querySelector('use').setAttribute('href',rep==2?'#i-rep1':'#i-rep')};
+favb.onclick=()=>toggleFav(Q[I]);dlb.onclick=()=>dl(Q[I]);
+
+const openF=()=>{full.classList.add('open');try{history.pushState(1,'');full.dataset.h=1}catch(x){}},
+closeF=()=>{full.classList.remove('open');if(full.dataset.h)history.back()};
+onpopstate=()=>{full.classList.remove('open');full.dataset.h=''};
+cl.onclick=closeF;
+mini.onclick=e=>{if(sw){sw=0;return}if(!e.target.closest('button'))openF()};
+lst.onclick=e=>{if(sw){sw=0;return}const it=e.target.closest('.it');if(it)play(+it.dataset.i,L)};
+document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.t));
+q.oninput=()=>{clearTimeout(tm);tm=setTimeout(view,700)};
+q.onkeydown=e=>{if(e.key=='Enter'){clearTimeout(tm);view();q.blur()}};
+
+// свайпы: ось определяется по первому движению
+function swipe(host,sel,o){let el,sx,sy,ax,d;
+ host.addEventListener('pointerdown',e=>{el=sel?e.target.closest(sel):host;sx=e.clientX;sy=e.clientY;ax=0;d=0;sw=0});
+ host.addEventListener('pointermove',e=>{if(!el)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!o[ax]){el=0;return}host.setPointerCapture(e.pointerId);sw=1}
+  d=ax=='x'?dx:dy;o.move(el,d,ax)});
+ const up=()=>{if(el&&ax)o.end(el,d,ax);el=0};
+ host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up)}
+// трек: вправо — в избранное, влево — скачать
+swipe(lst,'.it',{x:1,
+ move:(el,d)=>{const r=el.querySelector('.rw');r.style.transition='none';r.style.transform='translateX('+d+'px)'},
+ end:(el,d)=>{const r=el.querySelector('.rw');r.style.transition='';r.style.transform='';const t=L[el.dataset.i];if(d>90)toggleFav(t);else if(d<-90)dl(t)}});
+// капсула: в стороны — трек, вверх — открыть плеер
+swipe(mini,0,{x:1,y:1,
+ move:(el,d,a)=>{el.style.transition='none';el.style.transform=a=='x'?'translateX('+d+'px)':'translateY('+Math.min(0,d)+'px)'},
+ end:(el,d,a)=>{el.style.transition='';el.style.transform='';if(a=='x'&&Math.abs(d)>80)step(d<0?1:-1);if(a=='y'&&d<-40)openF()}});
+// плеер: вниз — свернуть, обложка в стороны — трек
+swipe(ftop,0,{x:1,y:1,
+ move:(el,d,a)=>{if(a=='y'){full.style.transition='none';full.style.transform='translateY('+Math.max(0,d)+'px)'}else{cw.style.transition='none';cw.style.transform='translateX('+d+'px) rotate('+d/14+'deg)'}},
+ end:(el,d,a)=>{full.style.transition='';full.style.transform='';cw.style.transition='';cw.style.transform='';if(a=='y'&&d>120)closeF();if(a=='x'&&Math.abs(d)>80)step(d<0?1:-1)}});
+
+// оформление
+function apply(){document.documentElement.dataset.th=C.th;theme();cvc();
+ document.querySelectorAll('#cfg [data-k]').forEach(b=>b.classList.toggle('on',String(C[b.dataset.k])==b.dataset.v));save()}
+cfg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+ if(k=='hue')C.dyn=0;C[k]=k=='dyn'?1-C.dyn:isNaN(v)?v:+v;apply();if(k=='sh'&&L.length)draw(L,'')};
+cfgb.onclick=()=>{cidi.value=C.cid;document.body.classList.add('co')};
+scrim.onclick=()=>document.body.classList.remove('co');
+cidb.onclick=async()=>{const v=cidi.value.trim();
+ if(v){C.cid=v;save();toast('client_id сохранён')}
+ else try{await cid(1);cidi.value=C.cid;toast('client_id обновлён')}catch(e){toast(e.message=='Failed to fetch'?'Нужен APK или вставь client_id вручную':e.message)}};
+
+if(navigator.mediaSession)for(const[a,f]of[['play',()=>au.play()],['pause',()=>au.pause()],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])try{navigator.mediaSession.setActionHandler(a,f)}catch(x){}
+apply();go('top');
+</script></body></html>
