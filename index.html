@@ -132,6 +132,7 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 <p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
 <p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
 <div id="snack"></div><audio id="au" preload="auto"></audio>
+<script src="./media-session-bridge.js"></script>
 
 <script>
 const API='https://api-v2.soundcloud.com',AUTO=['cookie','flower','sunny','clover','squircle','burst'],N=40,
@@ -141,6 +142,9 @@ document.head.appendChild(document.createElement('style')).textContent=Object.en
 
 let C=Object.assign({th:'dark',hue:265,dyn:1,sh:'auto',cid:''},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
 Q=[],L=[],I=-1,shuf=0,rep=0,tab='top',TOP=null,sw=0,dn=0,rq=0,ptk=0,tm,snt,li=0;
+const nativeMedia=window.KodaMediaSession||null;
+const nativeCall=(name,...args)=>{try{const p=nativeMedia&&nativeMedia[name]&&nativeMedia[name](...args);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+let lastNativePosition=0;
 const fmt=s=>s>0&&isFinite(s)?(s/60|0)+':'+('0'+(s%60|0)).slice(-2):'0:00',
 esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),
 hue=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)|0;return Math.abs(h)%360},
@@ -210,15 +214,20 @@ function meta(){const t=Q[I];cvc();mcv.innerHTML=fcv.innerHTML=cvIn(t);
  cw.classList.remove('pop');void cw.offsetWidth;cw.classList.add('pop');
  cur.textContent='0:00';dur.textContent=fmt(t.dur);mp.style.width=0;wave(t);
  if(C.dyn&&t.art)dyn(t.art,h=>{if(Q[I]==t)paintHue(h)});
- if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'500x500'}]:[]})}
+ if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'500x500'}]:[]});
+  nativeCall('setMetadata',{title:t.title||'Koda SC',artist:t.artist||'SoundCloud',artwork:t.art?[{src:t.art,sizes:'512x512'}]:[]});
+  nativeCall('setPlaybackState',{playbackState:au.paused?'paused':'playing'});
+}
 async function play(i,a){if(a)Q=a;I=i;const t=Q[i],k=++ptk;meta();mark();
  try{const u=await src(t);if(k!=ptk)return;au.src=u;await au.play()}
  catch(e){if(k==ptk&&e.name!='AbortError')toast('Не удалось воспроизвести трек')}}
 function step(d){if(!Q.length)return;let n=I;if(shuf&&Q.length>1){do n=Math.random()*Q.length|0;while(n==I)}else n=(n+d+Q.length)%Q.length;play(n)}
 
-au.onplay=au.onpause=()=>{document.body.classList.toggle('playing',!au.paused);document.querySelectorAll('.pl use').forEach(u=>u.setAttribute('href',au.paused?'#i-play':'#i-pause'))};
-au.ontimeupdate=()=>{const d=au.duration||(Q[I]&&Q[I].dur)||0,p=d?au.currentTime/d:0;mp.style.width=p*100+'%';dur.textContent=fmt(d);if(!dn){paint(p);cur.textContent=fmt(au.currentTime)}};
-au.onended=()=>{if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1)};
+au.onplay=au.onpause=()=>{document.body.classList.toggle('playing',!au.paused);document.querySelectorAll('.pl use').forEach(u=>u.setAttribute('href',au.paused?'#i-play':'#i-pause'));nativeCall('setPlaybackState',{playbackState:au.paused?'paused':'playing'})};
+au.ontimeupdate=()=>{const d=au.duration||(Q[I]&&Q[I].dur)||0,p=d?au.currentTime/d:0;mp.style.width=p*100+'%';dur.textContent=fmt(d);if(!dn){paint(p);cur.textContent=fmt(au.currentTime)}
+  const now=Date.now();if(nativeMedia&&d>0&&isFinite(d)&&now-lastNativePosition>900){lastNativePosition=now;nativeCall('setPositionState',{duration:d,playbackRate:1,position:Math.min(au.currentTime,d)})}
+};
+au.onended=()=>{if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1);else nativeCall('setPlaybackState',{playbackState:'none'})};
 au.onerror=()=>toast('Не удалось воспроизвести трек');
 
 const tg=()=>au.paused?au.play().catch(()=>{}):au.pause();
@@ -269,6 +278,18 @@ cidb.onclick=async()=>{const v=cidi.value.trim();
  if(v){C.cid=v;save();toast('client_id сохранён')}
  else try{await cid(1);cidi.value=C.cid;toast('client_id обновлён')}catch(e){toast(e.message=='Failed to fetch'?'Нужен APK или вставь client_id вручную':e.message)}};
 
-if(navigator.mediaSession)for(const[a,f]of[['play',()=>au.play()],['pause',()=>au.pause()],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])try{navigator.mediaSession.setActionHandler(a,f)}catch(x){}
+if(nativeMedia){
+  for(const [a,f] of [
+    ['play',()=>au.play().catch(()=>{})],
+    ['pause',()=>au.pause()],
+    ['previoustrack',()=>step(-1)],
+    ['nexttrack',()=>step(1)],
+    ['seekbackward',d=>{au.currentTime=Math.max(0,au.currentTime-((d&&d.seekTime)||10))}],
+    ['seekforward',d=>{au.currentTime=Math.min(au.duration||au.currentTime+10,au.currentTime+((d&&d.seekTime)||10))}],
+    ['seekto',d=>{if(d&&Number.isFinite(d.seekTime))au.currentTime=Math.max(0,Math.min(au.duration||d.seekTime,d.seekTime))}]
+  ])nativeCall('setActionHandler',{action:a},f);
+}else if(navigator.mediaSession){
+  for(const[a,f]of[['play',()=>au.play()],['pause',()=>au.pause()],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])try{navigator.mediaSession.setActionHandler(a,f)}catch(x){}
+}
 apply();go('top');
 </script></body></html>
