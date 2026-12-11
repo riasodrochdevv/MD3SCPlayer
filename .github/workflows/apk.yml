@@ -28,41 +28,44 @@ jobs:
       - name: Prepare web app
         run: |
           set -eux
-
           mkdir -p www
 
-          # Copy the project files and folders into Capacitor's web directory.
-          # Keep Android resources outside www; they are copied into res later.
-          rsync -a ./ www/ \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='node_modules/' \
-            --exclude='android/' \
-            --exclude='android-res/' \
-            --exclude='www/' \
-            --exclude='package.json' \
-            --exclude='package-lock.json' \
+          rsync -a ./ www/ \\
+            --exclude='.git/' \\
+            --exclude='.github/' \\
+            --exclude='node_modules/' \\
+            --exclude='android/' \\
+            --exclude='android-res/' \\
+            --exclude='www/' \\
+            --exclude='package.json' \\
+            --exclude='package-lock.json' \\
             --exclude='capacitor.config.json'
 
-          # Use the Android-specific page when the repository contains one.
           if [ -f index.android.html ]; then
             cp index.android.html www/index.html
+            echo "Using index.android.html"
           elif [ -f index.html ]; then
             cp index.html www/index.html
+            echo "Using index.html"
           else
-            echo "ERROR: Neither index.android.html nor index.html exists in the repository root."
+            echo "ERROR: No index.android.html or index.html in repository root."
             exit 1
           fi
 
           test -s www/index.html
+          test -s media-session-bridge.js
+          grep -q 'media-session-bridge.js' www/index.html
           echo "Web files copied to www:"
           find www -maxdepth 2 -type f | sort
 
-      - name: Install Capacitor
+      - name: Install Capacitor and native MediaSession plugin
         run: |
           set -eux
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 esbuild
+
+          npx esbuild media-session-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/media-session-bridge.js
+          test -s www/media-session-bridge.js
 
           cat > capacitor.config.json <<'EOF'
           {
@@ -84,6 +87,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Verify native MediaSession plugin registration
+        run: |
+          set -eux
+          REGISTER="$(find android/app/src/main -type f -name 'GeneratedPluginRegister.java' -o -name 'MainActivity.java' | head -n 1)"
+          echo "Plugin registration file: $REGISTER"
+          grep -R -n 'MediaSession' android/app/src/main
+          test -s www/media-session-bridge.js
+
       - name: Apply Android app resources
         run: |
           set -eux
@@ -91,7 +102,7 @@ jobs:
             mkdir -p android/app/src/main/res
             cp -a android-res/. android/app/src/main/res/
           else
-            echo "android-res/ not found; keeping Capacitor's default Android resources."
+            echo "android-res/ not found; keeping Capacitor defaults."
           fi
 
       - name: Build debug APK
