@@ -30,15 +30,15 @@ jobs:
           set -eux
           mkdir -p www
 
-          rsync -a ./ www/ \\
-            --exclude='.git/' \\
-            --exclude='.github/' \\
-            --exclude='node_modules/' \\
-            --exclude='android/' \\
-            --exclude='android-res/' \\
-            --exclude='www/' \\
-            --exclude='package.json' \\
-            --exclude='package-lock.json' \\
+rsync -a ./ www/ \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='android/' \
+            --exclude='android-res/' \
+            --exclude='www/' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
             --exclude='capacitor.config.json'
 
           if [ -f index.android.html ]; then
