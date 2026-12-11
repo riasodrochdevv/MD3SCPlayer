@@ -1,22 +1,21 @@
-Koda SC patch kit
+Koda SC — исправление нативной MediaSession
 
-Included:
-- index.html: supplied player with Capacitor MediaSession integration.
-- media-session-bridge.js: bundles the native plugin API into the plain HTML app.
-- .github/workflows/build-apk.yml: updated GitHub Actions build.
-- android-res/: Android launcher icon resources.
-- assets/koda-sc-icon.png: original generated icon artwork.
+Что исправлено в этой версии:
+- APK workflow устанавливает @jofr/capacitor-media-session 4.x (совместим с Capacitor 6).
+- media-session-bridge.js собирается esbuild в обычный браузерный JS-файл до сборки APK.
+- В результате index.html получает window.KodaMediaSession, а Capacitor регистрирует нативный Android-плагин при cap sync.
 
-Apply:
-1. Replace the repository's index.html with this index.html.
-2. Add media-session-bridge.js to the repository root.
-3. Replace the current APK workflow with .github/workflows/build-apk.yml. Disable/delete the old duplicate APK workflow.
-4. Add android-res/ and assets/ to the repository root.
-5. Commit and push. Download the koda-sc-apk artifact from GitHub Actions.
+Как применить:
+1. Распакуй архив.
+2. На GitHub открой свой репозиторий MD3SCPlayer.
+3. Открой .github/workflows/apk.yml и замени его содержимое файлом apk.yml из этого архива.
+4. Проверь, что в корне репозитория уже есть index.html и media-session-bridge.js. Не переименовывай их.
+5. Сохрани изменения (Commit changes).
+6. Открой Actions → Build APK → Run workflow. Дождись зелёной галочки.
+7. Открой завершённый запуск → Artifacts → koda-sc-apk и скачай APK. Установи его поверх старой версии либо удали старую и установи новую.
 
-Important:
-- This pairs Capacitor 6 with @jofr/capacitor-media-session 4.x.
-- The plugin's Android implementation uses Media3, a MediaSession and a foreground media service. The web app explicitly updates metadata, playback state, position and media action handlers.
-- This remains a debug APK, like the original workflow.
-- I cannot execute GitHub Actions from this chat. The build and playback must be tested in Actions and then on your Xiaomi.
-- HyperOS controls its own Dynamic Island/live media presentation; a correct media session is necessary but does not guarantee a particular Xiaomi UI.
+Важно:
+- Изменять static.yml для этой правки не требуется.
+- В APK должен собираться именно обновлённый workflow; старый APK после замены файлов не меняется сам.
+- Это исправляет отсутствие подключения нативного MediaSession-плагина. Обложка в системном интерфейсе и Dynamic Island всё ещё зависят от реализации Android-плагина и HyperOS; гарантировать конкретный вид Dynamic Island нельзя.
+- Я не запускал GitHub Actions из твоего аккаунта и не могу проверить APK на твоём телефоне.
