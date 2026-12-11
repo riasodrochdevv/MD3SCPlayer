@@ -115,16 +115,35 @@ jobs:
           }
           JAVA
 
+          # Safely add permissions as children of the manifest root.
+          # Do not insert text at the first '>' character: that can corrupt the opening XML tag.
           python3 - <<'PYMANIFEST'
+          import xml.etree.ElementTree as ET
           from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
-          s = p.read_text()
-          pos = s.find('>') + 1
-          for permission in ['android.permission.POST_NOTIFICATIONS', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK']:
-              if permission not in s:
-                  s = s[:pos] + f'\n    <uses-permission android:name="{permission}" />' + s[pos:]
-                  pos = s.find('>') + 1
-          p.write_text(s)
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          android_ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', android_ns)
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+
+          permissions = [
+              'android.permission.POST_NOTIFICATIONS',
+              'android.permission.FOREGROUND_SERVICE',
+              'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+          ]
+          existing = {
+              node.get(f'{{{android_ns}}}name')
+              for node in root.findall('uses-permission')
+          }
+          for permission in permissions:
+              if permission not in existing:
+                  ET.SubElement(root, 'uses-permission', {f'{{{android_ns}}}name': permission})
+
+          tree.write(manifest, encoding='utf-8', xml_declaration=True)
+          # Fail immediately if the resulting manifest is not valid XML.
+          ET.parse(manifest)
+          print('AndroidManifest.xml permissions added and XML validated.')
           PYMANIFEST
 
       - name: Apply Android app resources
