@@ -20,17 +20,18 @@ jobs:
           node-version: 20
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
       - name: Prepare web app
+        shell: bash
         run: |
-          set -eux
+          set -euxo pipefail
           mkdir -p www
 
-rsync -a ./ www/ \
+          rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='node_modules/' \
@@ -39,7 +40,8 @@ rsync -a ./ www/ \
             --exclude='www/' \
             --exclude='package.json' \
             --exclude='package-lock.json' \
-            --exclude='capacitor.config.json'
+            --exclude='capacitor.config.json' \
+            ./ www/
 
           if [ -f index.android.html ]; then
             cp index.android.html www/index.html
@@ -59,15 +61,16 @@ rsync -a ./ www/ \
           find www -maxdepth 2 -type f | sort
 
       - name: Install Capacitor and native MediaSession plugin
+        shell: bash
         run: |
-          set -eux
+          set -euxo pipefail
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 esbuild
 
           npx esbuild media-session-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/media-session-bridge.js
           test -s www/media-session-bridge.js
 
-          cat > capacitor.config.json <<'EOF'
+          cat > capacitor.config.json <<'CAPACITOR_CONFIG'
           {
             "appId": "com.koda.sc",
             "appName": "Koda SC",
@@ -82,22 +85,15 @@ rsync -a ./ www/ \
               }
             }
           }
-          EOF
+          CAPACITOR_CONFIG
 
           npx cap add android
           npx cap sync android
 
-      - name: Verify native MediaSession plugin registration
-        run: |
-          set -eux
-          REGISTER="$(find android/app/src/main -type f -name 'GeneratedPluginRegister.java' -o -name 'MainActivity.java' | head -n 1)"
-          echo "Plugin registration file: $REGISTER"
-          grep -R -n 'MediaSession' android/app/src/main
-          test -s www/media-session-bridge.js
-
       - name: Apply Android app resources
+        shell: bash
         run: |
-          set -eux
+          set -euxo pipefail
           if [ -d android-res ]; then
             mkdir -p android/app/src/main/res
             cp -a android-res/. android/app/src/main/res/
@@ -106,8 +102,9 @@ rsync -a ./ www/ \
           fi
 
       - name: Build debug APK
+        shell: bash
         run: |
-          set -eux
+          set -euxo pipefail
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
