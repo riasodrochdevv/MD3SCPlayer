@@ -90,6 +90,43 @@ jobs:
           npx cap add android
           npx cap sync android
 
+          # Android 13+ requires runtime permission for media notifications.
+          mkdir -p android/app/src/main/java/com/koda/sc
+          cat > android/app/src/main/java/com/koda/sc/MainActivity.java <<'JAVA'
+          package com.koda.sc;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import androidx.core.app.ActivityCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              if (Build.VERSION.SDK_INT >= 33 &&
+                  checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                  new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+              }
+            }
+          }
+          JAVA
+
+          python3 - <<'PYMANIFEST'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          pos = s.find('>') + 1
+          for permission in ['android.permission.POST_NOTIFICATIONS', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK']:
+              if permission not in s:
+                  s = s[:pos] + f'\n    <uses-permission android:name="{permission}" />' + s[pos:]
+                  pos = s.find('>') + 1
+          p.write_text(s)
+          PYMANIFEST
+
       - name: Apply Android app resources
         shell: bash
         run: |
