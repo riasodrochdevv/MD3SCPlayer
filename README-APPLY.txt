@@ -1,21 +1,24 @@
-Koda SC — исправление нативной MediaSession
+Koda SC — исправленная APK-сборка с нативной MediaSession
 
-Что исправлено в этой версии:
-- APK workflow устанавливает @jofr/capacitor-media-session 4.x (совместим с Capacitor 6).
-- media-session-bridge.js собирается esbuild в обычный браузерный JS-файл до сборки APK.
-- В результате index.html получает window.KodaMediaSession, а Capacitor регистрирует нативный Android-плагин при cap sync.
+В этой версии исправлен сам workflow:
+- Устанавливается @jofr/capacitor-media-session версии 4 (для Capacitor 6).
+- Устанавливается esbuild.
+- media-session-bridge.js собирается в обычный браузерный JS-файл в www/media-session-bridge.js.
+- Затем выполняется npx cap sync android, чтобы Capacitor зарегистрировал Android-плагин.
+- Сборка завершается ошибкой, если нативный MediaSession-плагин не попал в Android-проект.
 
 Как применить:
 1. Распакуй архив.
-2. На GitHub открой свой репозиторий MD3SCPlayer.
-3. Открой .github/workflows/apk.yml и замени его содержимое файлом apk.yml из этого архива.
-4. Проверь, что в корне репозитория уже есть index.html и media-session-bridge.js. Не переименовывай их.
-5. Сохрани изменения (Commit changes).
-6. Открой Actions → Build APK → Run workflow. Дождись зелёной галочки.
-7. Открой завершённый запуск → Artifacts → koda-sc-apk и скачай APK. Установи его поверх старой версии либо удали старую и установи новую.
+2. На GitHub открой репозиторий MD3SCPlayer.
+3. Замени файл .github/workflows/apk.yml содержимым одноимённого файла из архива.
+4. Убедись, что в корне репозитория лежат index.html и media-session-bridge.js.
+5. Сделай Commit changes.
+6. Открой Actions → Build APK → Run workflow.
+7. Дождись завершения. Если запуск красный, открой его и пришли последнюю часть лога ошибки.
+8. Скачай Artifact koda-sc-apk именно из нового успешного запуска и установи APK.
 
 Важно:
-- Изменять static.yml для этой правки не требуется.
-- В APK должен собираться именно обновлённый workflow; старый APK после замены файлов не меняется сам.
-- Это исправляет отсутствие подключения нативного MediaSession-плагина. Обложка в системном интерфейсе и Dynamic Island всё ещё зависят от реализации Android-плагина и HyperOS; гарантировать конкретный вид Dynamic Island нельзя.
-- Я не запускал GitHub Actions из твоего аккаунта и не могу проверить APK на твоём телефоне.
+- index.html не менялся: он уже вызывает нативный мост и передаёт название, исполнителя, обложку, состояние и команды управления.
+- GitHub Pages и APK — разные сборки. Проверяй именно APK из последнего успешного запуска Build APK.
+- Это должно подключить Android MediaSession и foreground playback service плагина. Фактическое отображение обложки и интеграция с HyperOS зависят также от Android/HyperOS; Dynamic Island/Super Island гарантировать нельзя.
+- Я не могу проверить поведение APK на твоём Xiaomi без установки и теста на устройстве.
