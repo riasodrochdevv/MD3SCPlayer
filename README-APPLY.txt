@@ -1,24 +1,28 @@
-Koda SC — исправленная APK-сборка с нативной MediaSession
+Koda SC — исправленный архив для сборки APK
 
-В этой версии исправлен сам workflow:
-- Устанавливается @jofr/capacitor-media-session версии 4 (для Capacitor 6).
-- Устанавливается esbuild.
-- media-session-bridge.js собирается в обычный браузерный JS-файл в www/media-session-bridge.js.
-- Затем выполняется npx cap sync android, чтобы Capacitor зарегистрировал Android-плагин.
-- Сборка завершается ошибкой, если нативный MediaSession-плагин не попал в Android-проект.
+Что обнаружено в предыдущем архиве:
+- index.html подключает ./media-session-bridge.js и вызывает window.KodaMediaSession.
+- media-session-bridge.js импортирует @jofr/capacitor-media-session.
+- НО apk.yml в архиве НЕ устанавливал этот пакет и НЕ собирал bridge-файл. Поэтому нативный мост фактически отсутствовал в APK.
+- Это и есть конкретная ошибка сборки, а не проблема перетаскивания файлов.
+
+Что исправлено:
+- apk.yml устанавливает @jofr/capacitor-media-session версии 4 и esbuild.
+- Собирает media-session-bridge.js в www/media-session-bridge.js.
+- Проверяет, что Android-плагин MediaSession зарегистрирован после npx cap sync.
+- Только после этих проверок собирает APK.
 
 Как применить:
 1. Распакуй архив.
-2. На GitHub открой репозиторий MD3SCPlayer.
-3. Замени файл .github/workflows/apk.yml содержимым одноимённого файла из архива.
-4. Убедись, что в корне репозитория лежат index.html и media-session-bridge.js.
-5. Сделай Commit changes.
+2. В GitHub открой репозиторий MD3SCPlayer.
+3. Открой .github/workflows/apk.yml.
+4. Нажми Edit (карандаш), замени ВЕСЬ текст содержимым apk.yml из этого архива и Commit changes.
+5. Проверь, что в корне репозитория по-прежнему лежат index.html и media-session-bridge.js.
 6. Открой Actions → Build APK → Run workflow.
-7. Дождись завершения. Если запуск красный, открой его и пришли последнюю часть лога ошибки.
-8. Скачай Artifact koda-sc-apk именно из нового успешного запуска и установи APK.
+7. Если сборка красная — открой её и пришли лог ошибки. Не устанавливай APK из неуспешной сборки.
+8. Если сборка зелёная — скачай Artifact koda-sc-apk именно из этого запуска.
 
 Важно:
-- index.html не менялся: он уже вызывает нативный мост и передаёт название, исполнителя, обложку, состояние и команды управления.
-- GitHub Pages и APK — разные сборки. Проверяй именно APK из последнего успешного запуска Build APK.
-- Это должно подключить Android MediaSession и foreground playback service плагина. Фактическое отображение обложки и интеграция с HyperOS зависят также от Android/HyperOS; Dynamic Island/Super Island гарантировать нельзя.
-- Я не могу проверить поведение APK на твоём Xiaomi без установки и теста на устройстве.
+- В этом ZIP нет index.android.html, поэтому Workflow корректно использует index.html.
+- Само исправление устраняет отсутствие нативного MediaSession-плагина в APK. Оно не может гарантировать отображение обложки или Dynamic Island/Super Island: это зависит от реализации плагина и поддержки HyperOS.
+- Сначала проверь успешность сборки. После этого отдельно проверим результат на телефоне.
