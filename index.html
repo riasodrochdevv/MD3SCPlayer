@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121016"><title>Koda SC</title>
 <style>
-:root{--h:265;color-scheme:dark;--sp:cubic-bezier(.34,1.56,.64,1);--pri:hsl(var(--h) 85% 80%);--onpri:hsl(var(--h) 60% 17%);--pc:hsl(var(--h) 38% 27%);--onpc:hsl(var(--h) 90% 90%);--bg:hsl(var(--h) 16% 8%);--s2:hsl(var(--h) 14% 14%);--s3:hsl(var(--h) 14% 20%);--on:hsl(var(--h) 20% 91%);--ov:hsl(var(--h) 12% 72%);--ol:hsl(var(--h) 8% 42%)}
+:root{--h:265;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--hh:120px;--gl:hsl(var(--h) 14% 20%/.58);--gl2:hsl(var(--h) 14% 13%/.86);color-scheme:dark;--sp:cubic-bezier(.34,1.56,.64,1);--pri:hsl(var(--h) 85% 80%);--onpri:hsl(var(--h) 60% 17%);--pc:hsl(var(--h) 38% 27%);--onpc:hsl(var(--h) 90% 90%);--bg:hsl(var(--h) 16% 8%);--s2:hsl(var(--h) 14% 14%);--s3:hsl(var(--h) 14% 20%);--on:hsl(var(--h) 20% 91%);--ov:hsl(var(--h) 12% 72%);--ol:hsl(var(--h) 8% 42%)}
 [data-th=amoled]{--bg:#000;--s2:hsl(var(--h) 10% 8%);--s3:hsl(var(--h) 10% 14%)}
 [data-th=light]{color-scheme:light;--pri:hsl(var(--h) 55% 40%);--onpri:#fff;--pc:hsl(var(--h) 70% 90%);--onpc:hsl(var(--h) 60% 15%);--bg:hsl(var(--h) 30% 97%);--s2:hsl(var(--h) 25% 93%);--s3:hsl(var(--h) 25% 88%);--on:hsl(var(--h) 20% 12%);--ov:hsl(var(--h) 10% 35%);--ol:hsl(var(--h) 10% 65%)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -17,7 +17,7 @@ button:active,a:active{transform:scale(.88)}
 @keyframes sp{to{transform:rotate(360deg)}}
 @keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:.3}}
 @keyframes q{to{height:16px}}
-header{padding:calc(env(safe-area-inset-top) + 4px) 16px 4px}
+header{padding:calc(var(--sat) + 4px) 16px 4px}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
 .bar span{font-size:14px;color:var(--ov)}
 h1{font:700 34px/40px Roboto,sans-serif;letter-spacing:-.5px}
@@ -45,7 +45,7 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 .playing .eq u{animation-play-state:running}.eq u:nth-child(2){animation-delay:-.3s}.eq u:nth-child(3){animation-delay:-.55s}
 .em{text-align:center;color:var(--ov);padding:56px 24px}
 .ld{width:56px;height:56px;margin:72px auto;background:var(--pri);transition:clip-path .8s var(--sp);animation:sp 3s linear infinite}
-#dock{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:3}
+#dock{position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 12px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:3}
 #dock>*{pointer-events:auto}
 #mini{width:100%;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border-radius:40px;background:var(--s3);touch-action:none;box-shadow:0 4px 24px #0005;transition:transform .5s var(--sp),background-color .6s;animation:in .5s var(--sp)}
 #mini .cv{width:52px;height:52px;font-size:20px}
@@ -56,7 +56,7 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 .nv{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:24px;color:var(--ov);font-weight:600;font-size:14px;transition:background-color .3s,padding .45s var(--sp),color .3s,transform .3s var(--sp)}
 .nv i{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-style:normal;transition:max-width .45s var(--sp),opacity .3s}
 .nv.on{background:var(--pc);color:var(--onpc);padding:0 20px}.nv.on i{max-width:96px;opacity:1}
-#full{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);transform:translateY(105%);transition:transform .55s cubic-bezier(.2,0,0,1),background-color .6s}
+#full{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:calc(var(--sat) + 8px) 24px calc(var(--sab) + 24px);background:var(--bg);transform:translateY(105%);transition:transform .55s cubic-bezier(.2,0,0,1),background-color .6s}
 #full.open{transform:none}
 #ftop{touch-action:none}
 #cw{width:min(100%,38vh);margin:8px auto 20px;transition:transform .5s var(--sp)}
@@ -74,7 +74,7 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 .pp{width:104px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--pri);color:var(--onpri);transition:transform .3s var(--sp),border-radius .5s var(--sp)}
 .playing .pp{border-radius:24px}.pp svg{width:36px;height:36px}
 #scrim{position:fixed;inset:0;z-index:7;background:#0009;opacity:0;pointer-events:none;transition:opacity .3s}
-#cfg{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:88%;overflow-y:auto;padding:24px 20px calc(env(safe-area-inset-bottom) + 24px);border-radius:32px 32px 0 0;background:var(--s2);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,0,0,1),background-color .6s}
+#cfg{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:88%;overflow-y:auto;padding:24px 20px calc(var(--sab) + 24px);border-radius:32px 32px 0 0;background:var(--s2);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,0,0,1),background-color .6s}
 .co #cfg{transform:none}.co #scrim{opacity:1;pointer-events:auto}
 #cfg h3{font:700 24px/32px Roboto,sans-serif}
 .lb{font-size:14px;font-weight:500;color:var(--ov);margin:16px 0 8px}
@@ -87,8 +87,49 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 #cidi:focus{border-color:var(--pri)}
 .tb{padding:10px 14px;border-radius:20px;font-weight:600;font-size:14px;color:var(--pri)}
 .fn{font-size:12px;color:var(--ov);margin-top:16px}
-#snack{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 170px);z-index:9;padding:14px 20px;border-radius:16px;background:var(--on);color:var(--bg);font-size:14px;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .4s var(--sp);pointer-events:none}
+#snack{position:fixed;left:16px;right:16px;bottom:calc(var(--sab) + 170px);z-index:9;padding:14px 20px;border-radius:16px;background:var(--on);color:var(--bg);font-size:14px;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .4s var(--sp);pointer-events:none}
 #snack.s{opacity:1;transform:none}
+
+[data-th=amoled]{--gl:hsl(var(--h) 10% 12%/.55);--gl2:hsl(var(--h) 10% 8%/.88)}
+[data-th=light]{--gl:hsl(var(--h) 25% 92%/.62);--gl2:hsl(var(--h) 25% 96%/.88)}
+header{position:fixed;top:0;left:0;right:0;z-index:4;background:linear-gradient(var(--bg) 40%,transparent);transition:background-color .3s}
+.sc header{background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+h1{transition:font-size .35s var(--sp),line-height .35s var(--sp)}
+.sc h1{font-size:24px;line-height:32px}
+main{padding:var(--hh) 0 calc(var(--sab) + 190px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar,.car::-webkit-scrollbar{display:none}
+.fc{flex:none;padding:8px 16px;border-radius:12px;border:1px solid var(--ol);font-size:14px;font-weight:500;transition:background-color .3s,border-radius .4s var(--sp),transform .3s var(--sp)}
+.fc.on{background:var(--pc);color:var(--onpc);border-color:transparent;border-radius:20px}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:20px 12px 8px 20px}
+.sh h2{font:700 20px/28px Roboto,sans-serif}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none}
+.cd{flex:none;width:148px;scroll-snap-align:start;animation:in .5s var(--sp) both}
+.cd .cv{width:148px;height:148px;font-size:48px;margin-bottom:8px}
+.cd b,.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd b{font-weight:600;font-size:14px}.cd span{font-size:13px;color:var(--ov)}
+.cd:active{transform:scale(.95)}
+#mini,#nav{background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+.nv.on i{max-width:130px}
+#scrim{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cfg{background:var(--gl2);-webkit-backdrop-filter:blur(32px);backdrop-filter:blur(32px)}
+.hd{display:block;width:32px;height:4px;border-radius:2px;background:var(--ol);margin:-12px auto 16px}
+#full{overflow:hidden;isolation:isolate}
+#fbg{position:absolute;inset:-15%;z-index:-1;background:center/cover;filter:blur(48px) saturate(1.5);opacity:.5}
+.acc{display:flex;align-items:center;gap:14px;padding:14px;margin:16px 0 4px;border-radius:28px;background:var(--pc);color:var(--onpc)}
+.acc .cv{width:48px;height:48px;font-size:20px}
+.acc .tx span{color:inherit;opacity:.75}
+.lgb{background:var(--pri);color:var(--onpri);padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden}
+.seg button{flex:1;padding:10px 0;font-size:14px;font-weight:500;border-right:1px solid var(--ol);transition:background-color .3s}
+.seg button:last-child{border:0}.seg button.on{background:var(--pc);color:var(--onpc)}
+.row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.swt{position:relative;flex:none;width:52px;height:32px;border-radius:16px;border:2px solid var(--ol);transition:background-color .3s,border-color .3s,transform .3s var(--sp)}
+.swt i{position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .35s var(--sp)}
+.swt.on{background:var(--pri);border-color:var(--pri)}
+.swt.on i{left:22px;top:2px;width:24px;height:24px;background:var(--onpri)}
+[data-bl="0"]{--gl:var(--s3);--gl2:var(--s2)}
+[data-bl="0"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <svg style="position:absolute;width:0;height:0"><defs>
@@ -104,20 +145,21 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
 <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
 </defs></svg>
 
-<header><div class="bar"><h1 id="ttl">Топ</h1><button class="ib" id="cfgb" aria-label="Оформление"><svg><use href="#i-tune"/></svg></button></div>
-<label id="sb" hidden><svg><use href="#i-srch"/></svg><input id="q" type="search" placeholder="Поиск на SoundCloud" enterkeyhint="search"></label></header>
+<header><div class="bar"><h1 id="ttl">Рекомендации</h1><button class="ib" id="cfgb" aria-label="Оформление"><svg><use href="#i-tune"/></svg></button></div>
+<label id="sb" hidden><svg><use href="#i-srch"/></svg><input id="q" type="search" placeholder="Поиск на SoundCloud" enterkeyhint="search"></label><div class="chips" id="gen"></div></header>
 <main id="lst"></main>
 
 <div id="dock">
 <div id="mini" hidden><div class="pg" id="mp"></div><div class="cv spin" id="mcv"></div><div class="tx"><b id="mt"></b><span id="ma"></span></div><button class="ib fl pl" id="mplay" aria-label="Пуск"><svg><use href="#i-play"/></svg></button></div>
-<nav id="nav"><button class="nv on" data-t="top"><svg><use href="#i-top"/></svg><i>Топ</i></button><button class="nv" data-t="srch"><svg><use href="#i-srch"/></svg><i>Поиск</i></button><button class="nv" data-t="fav"><svg><use href="#i-heart"/></svg><i>Избранное</i></button></nav>
+<nav id="nav"><button class="nv on" data-t="top"><svg><use href="#i-ai"/></svg><i>Рекомендации</i></button><button class="nv" data-t="srch"><svg><use href="#i-srch"/></svg><i>Поиск</i></button><button class="nv" data-t="fav"><svg><use href="#i-heart"/></svg><i>Избранное</i></button></nav>
 </div>
 
-<section id="full"><div id="ftop"><div class="bar"><button class="ib" id="cl" aria-label="Свернуть"><svg><use href="#i-down"/></svg></button><span>Сейчас играет</span><i style="width:48px"></i></div>
+<section id="full"><div id="fbg"></div><div id="ftop"><div class="bar"><button class="ib" id="cl" aria-label="Свернуть"><svg><use href="#i-down"/></svg></button><span>Сейчас играет</span><i style="width:48px"></i></div>
 <div id="cw"><div class="cv spin art" id="fcv"></div></div></div>
 <h2 id="ft"></h2><p id="fa"></p>
 <div class="acts"><button class="ib" id="favb" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button><button class="ib" id="dlb" aria-label="Скачать"><svg><use href="#i-dl"/></svg></button><a class="ib" id="lnk" target="_blank" rel="noopener" aria-label="Открыть в SoundCloud"><svg><use href="#i-ext"/></svg></a></div>
@@ -125,9 +167,13 @@ small{font-size:12px;color:var(--ov)}.on small{color:inherit}
 <div class="ctl"><button class="ib" id="shf" aria-label="Перемешать"><svg><use href="#i-shuf"/></svg></button><button class="ib" id="pv" aria-label="Назад"><svg><use href="#i-prev"/></svg></button><button class="pp pl" id="pp" aria-label="Пуск"><svg><use href="#i-play"/></svg></button><button class="ib" id="nx" aria-label="Вперёд"><svg><use href="#i-next"/></svg></button><button class="ib" id="rpt" aria-label="Повтор"><svg><use href="#i-rep"/></svg></button></div></section>
 
 <div id="scrim"></div>
-<div id="cfg"><h3>Оформление</h3>
-<p class="lb">Тема</p><div><button class="ch" data-k="th" data-v="dark">Тёмная</button><button class="ch" data-k="th" data-v="amoled">AMOLED</button><button class="ch" data-k="th" data-v="light">Светлая</button></div>
-<p class="lb">Цвет</p><div><button class="sw2" data-k="hue" data-v="265" style="--c:265" aria-label="Фиолетовый"></button><button class="sw2" data-k="hue" data-v="215" style="--c:215" aria-label="Синий"></button><button class="sw2" data-k="hue" data-v="170" style="--c:170" aria-label="Бирюзовый"></button><button class="sw2" data-k="hue" data-v="120" style="--c:120" aria-label="Зелёный"></button><button class="sw2" data-k="hue" data-v="60" style="--c:60" aria-label="Жёлтый"></button><button class="sw2" data-k="hue" data-v="25" style="--c:25" aria-label="Оранжевый"></button><button class="sw2" data-k="hue" data-v="340" style="--c:340" aria-label="Розовый"></button><button class="sw2" data-k="hue" data-v="300" style="--c:300" aria-label="Пурпурный"></button><button class="ch" data-k="dyn" data-v="1">Из обложки</button></div>
+<div id="cfg"><i class="hd"></i><h3>Настройки</h3>
+<div class="acc"><div class="cv s-cookie" id="aav"><span>?</span></div><div class="tx"><b id="aname">Вход не выполнен</b><span id="asub"></span></div><button class="lgb" id="lgb">Войти</button></div>
+<p class="lb">Тема</p><div class="seg"><button data-k="th" data-v="dark">Тёмная</button><button data-k="th" data-v="amoled">AMOLED</button><button data-k="th" data-v="light">Светлая</button></div>
+<p class="lb">Цвет</p><div><button class="sw2" data-k="hue" data-v="265" style="--c:265" aria-label="Цвет 265"></button><button class="sw2" data-k="hue" data-v="215" style="--c:215" aria-label="Цвет 215"></button><button class="sw2" data-k="hue" data-v="170" style="--c:170" aria-label="Цвет 170"></button><button class="sw2" data-k="hue" data-v="120" style="--c:120" aria-label="Цвет 120"></button><button class="sw2" data-k="hue" data-v="60" style="--c:60" aria-label="Цвет 60"></button><button class="sw2" data-k="hue" data-v="25" style="--c:25" aria-label="Цвет 25"></button><button class="sw2" data-k="hue" data-v="340" style="--c:340" aria-label="Цвет 340"></button><button class="sw2" data-k="hue" data-v="300" style="--c:300" aria-label="Цвет 300"></button></div>
+<div class="row"><span>Цвет из обложки</span><button class="swt" role="switch" data-k="dyn" data-v="1" aria-label="Цвет из обложки"><i></i></button></div>
+<div class="row"><span>Размытие (стекло)</span><button class="swt" role="switch" data-k="bl" data-v="1" aria-label="Размытие (стекло)"><i></i></button></div>
+<div class="row"><span>Автоплей похожих треков</span><button class="swt" role="switch" data-k="ap" data-v="1" aria-label="Автоплей похожих треков"><i></i></button></div>
 <p class="lb">Форма обложек</p><div><button class="ch" data-k="sh" data-v="auto">Авто</button><button class="ch" data-k="sh" data-v="cookie">Куки</button><button class="ch" data-k="sh" data-v="flower">Цветок</button><button class="ch" data-k="sh" data-v="sunny">Солнце</button><button class="ch" data-k="sh" data-v="clover">Клевер</button><button class="ch" data-k="sh" data-v="burst">Взрыв</button><button class="ch" data-k="sh" data-v="squircle">Сквиркл</button><button class="ch" data-k="sh" data-v="circle">Круг</button></div>
 <p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
 <p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
@@ -140,7 +186,7 @@ SH={circle:()=>1,squircle:t=>.9/(Math.cos(t)**4+Math.sin(t)**4)**.25,cookie:t=>.
 // фигуры Material 3 Expressive: одинаковое число вершин, поэтому clip-path плавно перетекает из одной в другую
 document.head.appendChild(document.createElement('style')).textContent=Object.entries(SH).map(([k,f])=>'.s-'+k+'{clip-path:polygon('+Array.from({length:90},(_,i)=>{const t=i/90*6.2832,r=f(t)*49,a=t-1.5708;return(50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%'}).join(',')+')}').join('');
 
-let C=Object.assign({th:'dark',hue:265,dyn:1,sh:'auto',cid:''},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
+let C=Object.assign({th:'dark',hue:265,dyn:1,bl:1,ap:1,sh:'auto',cid:'',tok:'',me:null},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
 Q=[],L=[],I=-1,shuf=0,rep=0,tab='top',TOP=null,sw=0,dn=0,rq=0,ptk=0,tm,snt,li=0;
 const nativeMedia=window.KodaMediaSession||null;
 // Native MediaSession calls are isolated so a rejected plugin call cannot
@@ -172,35 +218,30 @@ row=(t,i)=>'<div class="it'+(Q[I]&&Q[I].id==t.id?' on':'')+'" style="--i:'+Math.
 mark=()=>lst.querySelectorAll('.it').forEach((e,i)=>e.classList.toggle('on',!!Q[I]&&!!L[i]&&Q[I].id==L[i].id));
 setInterval(()=>{li++;document.querySelectorAll('.ld').forEach(e=>e.className='ld s-'+Object.keys(SH)[li%7])},900);
 
-// SoundCloud API: client_id автоматически извлекается из актуальных JS-бандлов сайта.
-// Сохранённый ID используется как кэш; при 401/403 api() обновляет его и повторяет запрос.
+// SoundCloud API. client_id берём из данных главной страницы (apiClient), затем из JS-бандлов.
+// Если автоопределение не сработало, используем сохранённый или запасной ID.
+const DEF_CID='QhVEWrrJKvW4uSU5u5EoI0FTXYUGzy5k',
+UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'},
+hdr=()=>Object.assign({},UA,C.tok?{Authorization:'OAuth '+C.tok}:{});
+async function detect(){
+ const home='https://soundcloud.com/',h=await(await fetch(home,{headers:UA})).text();
+ let m=h.match(/"hydratable"\s*:\s*"apiClient"\s*,\s*"data"\s*:\s*\{\s*"id"\s*:\s*"(\w{20,40})"/)||h.match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{32})["']/);
+ if(m)return m[1];
+ const us=[...new Set([...h.matchAll(/<script[^>]+src=["']([^"']+\.js[^"']*)["']/gi)].map(x=>{try{return new URL(x[1],home).href}catch(e){return ''}}).filter(u=>/sndcdn\.com/.test(u)))].reverse();
+ for(const u of us){try{const b=await(await fetch(u,{headers:UA})).text();m=b.match(/client_id\s*:\s*"(\w{32})"/)||b.match(/["']client_id["']\s*[,=:]\s*["'](\w{32})["']/);if(m)return m[1]}catch(e){}}
+ return null}
 async function cid(force){
  if(C.cid&&!force)return C.cid;
- const home='https://soundcloud.com/';
- const h=await(await fetch(home,{cache:'no-store'})).text();
- const scripts=[...h.matchAll(/<script[^>]+src=[\"']([^\"']+\.js(?:\?[^\"']*)?)[\"']/gi)]
-  .map(m=>{try{return new URL(m[1],home).href}catch(e){return ''}})
-  .filter(u=>/^https:\/\/(?:a-v2|a1|a2)\.sndcdn\.com\//i.test(u));
- const inline=h.match(/client_id\s*[:=]\s*[\"']([a-zA-Z0-9]{32})[\"']/);
- if(inline){C.cid=inline[1];save();return C.cid}
- for(const url of [...new Set(scripts)].reverse()){
-  try{
-   const body=await(await fetch(url,{cache:'no-store'})).text();
-   const m=body.match(/client_id\s*[:=]\s*[\"']([a-zA-Z0-9]{32})[\"']/i)
-    ||body.match(/[\"']client_id[\"']\s*[,=:]\s*[\"']([a-zA-Z0-9]{32})[\"']/i);
-   if(m){C.cid=m[1];save();if(typeof cidi!=='undefined')cidi.value=C.cid;return C.cid}
-  }catch(e){console.warn('[SoundCloud] Не удалось проверить JS-бандл',url,e)}
- }
- throw Error('Не удалось автоматически получить client_id SoundCloud. Нажми «Обновить» позже.');
-}
+ let v=null;try{v=await detect()}catch(e){console.warn('[client_id]',e)}
+ C.cid=v||C.cid||DEF_CID;save();if(typeof cidi!=='undefined')cidi.value=C.cid;return C.cid}
 async function api(p,o){
- for(let n=0;n<2;n++){const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(n)})));
+ for(let n=0;n<2;n++){const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(n)})),{headers:hdr()});
   if(r.ok)return r.json();if(r.status!=401&&r.status!=403)break}
- throw Error('SoundCloud не ответил, попробуй позже')}
+ throw Error('SoundCloud не ответил. Если так всегда, обнови client_id в настройках')}
 async function src(t){
  const tc=t.tc.find(x=>x.format.protocol=='progressive')||t.tc.find(x=>x.format.protocol=='hls');
  if(!tc)throw Error('Нет потока');
- const r=await(await fetch(tc.url+(tc.url.includes('?')?'&':'?')+new URLSearchParams({client_id:await cid(),track_authorization:t.ta||''}))).json();
+ const r=await(await fetch(tc.url+(tc.url.includes('?')?'&':'?')+new URLSearchParams({client_id:await cid(),track_authorization:t.ta||''}),{headers:hdr()})).json();
  return r.url}
 // Скачивание через SoundCloud download endpoint — только если downloadable=true.
 async function dl(t){
@@ -218,16 +259,40 @@ async function dl(t){
  }
 }
 
+let G='soundcloud:genres:all-music',SEC=[];
+const GN=[['Всё','soundcloud:genres:all-music'],['Хип-хоп','soundcloud:genres:hiphoprap'],['Электро','soundcloud:genres:electronic'],['Поп','soundcloud:genres:pop'],['Рок','soundcloud:genres:rock'],['Trap','soundcloud:genres:trap'],['House','soundcloud:genres:house']],
+uniq=a=>{const z=new Set();return a.filter(t=>t&&!z.has(t.id)&&z.add(t.id))},
+card=(t,si,i)=>'<div class="cd" data-s="'+si+'" data-i="'+i+'"><div class="cv '+shp(t)+'" style="--h:'+hh(t)+'">'+cvIn(t)+'</div><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div>';
+gen.innerHTML=GN.map(([n,g],i)=>'<button class="fc'+(i?'':' on')+'" data-g="'+g+'">'+n+'</button>').join('');
+gen.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;G=b.dataset.g;[...gen.children].forEach(c=>c.classList.toggle('on',c==b));view()};
 function draw(a,e){L=a;lst.innerHTML=a.length?a.map(row).join(''):'<p class="em">'+e+'</p>'}
+function drawRecs(){L=[];lst.innerHTML=SEC.map((x,i)=>'<div class="sh"><h2>'+esc(x.t)+'</h2><button class="tb" data-p="'+i+'">Слушать</button></div><div class="car">'+x.a.map((t,j)=>card(t,i,j)).join('')+'</div>').join('')}
+// рекомендации как в SoundCloud: лента (если вошёл), похожее на избранное, тренды, топ чарта
+async function recs(id){
+ const jobs=[];
+ if(C.tok)jobs.push(api('/stream',{limit:30}).then(r=>({t:'Твоя лента',a:r.collection.filter(x=>/^track/.test(x.type)).map(x=>x.track)})));
+ if(F.length)jobs.push(Promise.all(F.slice(0,3).map(f=>api('/tracks/'+f.id+'/related',{limit:12}).then(r=>r.collection||[]).catch(()=>[]))).then(l=>({t:'Похоже на твоё избранное',a:l.flat()})));
+ jobs.push(api('/charts',{kind:'trending',genre:G,limit:20}).then(r=>({t:'В тренде',a:r.collection.map(x=>x.track)})));
+ jobs.push(api('/charts',{kind:'top',genre:G,limit:30}).then(r=>({t:'Топ чарта',a:r.collection.map(x=>x.track)})));
+ const res=await Promise.all(jobs.map(p=>p.catch(e=>({e}))));
+ if(id!=rq)return;
+ SEC=res.filter(x=>x&&x.a).map(x=>({t:x.t,a:uniq(x.a.filter(okT).map(norm))})).filter(x=>x.a.length);
+ if(!SEC.length){const f=res.find(x=>x&&x.e);throw f?f.e:Error('Пока пусто')}
+ drawRecs()}
 async function view(){
- if(tab=='fav')return draw(F,'Нажми сердечко в плеере или смахни трек вправо');
- const id=++rq;lst.innerHTML='<div class="ld s-cookie"></div>';
- try{let a;
-  if(tab=='top')a=TOP||(TOP=(await api('/charts',{kind:'top',genre:'soundcloud:genres:all-music',limit:40})).collection.map(x=>x.track).filter(okT).map(norm));
-  else{const s=q.value.trim();if(!s)return draw([],'Найди любой трек на SoundCloud');a=(await api('/search/tracks',{q:s,limit:40})).collection.filter(okT).map(norm)}
-  if(id==rq)draw(a,'Ничего не найдено')}
+ const id=++rq;
+ if(tab=='fav'){draw(F,'Нажми сердечко в плеере или смахни трек вправо');
+  if(C.tok&&C.me)try{const r=await api('/users/'+C.me.id+'/track_likes',{limit:50});if(id==rq&&tab=='fav')draw(uniq(F.concat(r.collection.map(x=>x.track).filter(okT).map(norm))),'Пусто')}catch(e){}
+  return}
+ lst.innerHTML='<div class="ld s-cookie"></div>';
+ try{
+  if(tab=='top')await recs(id);
+  else{const s=q.value.trim();if(!s)return draw([],'Найди любой трек на SoundCloud');const a=(await api('/search/tracks',{q:s,limit:40})).collection.filter(okT).map(norm);if(id==rq)draw(a,'Ничего не найдено')}}
  catch(e){if(id==rq)lst.innerHTML='<p class="em">'+esc(e.message=='Failed to fetch'?'Нет доступа к SoundCloud. В браузере мешает CORS, открой APK.':e.message)+'</p>'}}
-function go(t){tab=t;document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.t==t));ttl.textContent={top:'Топ',srch:'Поиск',fav:'Избранное'}[t];sb.hidden=t!='srch';view()}
+function go(t){tab=t;document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.t==t));ttl.textContent={top:'Рекомендации',srch:'Поиск',fav:'Избранное'}[t];sb.hidden=t!='srch';gen.hidden=t!='top';lst.scrollTop=0;view()}
+// автоплей: когда очередь кончилась, добавляем похожие треки (как в SoundCloud)
+async function auto(){const t=Q[I];if(!t||!C.ap)return;
+ try{const r=await api('/tracks/'+t.id+'/related',{limit:15});const a=uniq(r.collection.filter(okT).map(norm)).filter(x=>!Q.some(z=>z.id==x.id));if(a.length){Q.push(...a);step(1)}}catch(e){}}
 
 function toggleFav(t){if(!t)return;const i=F.findIndex(f=>f.id==t.id);i<0?F.unshift(t):F.splice(i,1);localStorage.kf=JSON.stringify(F);toast(i<0?'Добавлено в избранное':'Убрано из избранного');favUI();if(tab=='fav')view()}
 
@@ -244,7 +309,7 @@ wf.onpointerup=e=>{if(dn){dn=0;if(au.duration)au.currentTime=fr(e)*au.duration}}
 
 function meta(){const t=Q[I];cvc();mcv.innerHTML=fcv.innerHTML=cvIn(t);
  mt.textContent=ft.textContent=t.title;ma.textContent=fa.textContent=t.artist;mini.hidden=false;
- theme();lnk.href=t.link||'#';favUI();dlb.classList.toggle('dim',!t.dl);
+ theme();fbg.style.backgroundImage=t.art?'url('+t.art+')':'none';lnk.href=t.link||'#';favUI();dlb.classList.toggle('dim',!t.dl);
  cw.classList.remove('pop');void cw.offsetWidth;cw.classList.add('pop');
  cur.textContent='0:00';dur.textContent=fmt(t.dur);mp.style.width=0;wave(t);
  if(C.dyn&&t.art)dyn(t.art,h=>{if(Q[I]==t)paintHue(h)});
@@ -265,7 +330,7 @@ au.onplay=au.onpause=()=>{
 au.ontimeupdate=()=>{const d=au.duration||(Q[I]&&Q[I].dur)||0,p=d?au.currentTime/d:0;mp.style.width=p*100+'%';dur.textContent=fmt(d);if(!dn){paint(p);cur.textContent=fmt(au.currentTime)}
   const now=Date.now();if(nativeMedia&&d>0&&isFinite(d)&&now-lastNativePosition>900){lastNativePosition=now;nativeCall('setPositionState',{duration:d,playbackRate:1,position:Math.min(au.currentTime,d)})}
 };
-au.onended=()=>{if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1);else nativeCall('setPlaybackState',{playbackState:'none'})};
+au.onended=()=>{if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1);else{auto();nativeCall('setPlaybackState',{playbackState:'none'})}};
 au.onerror=()=>toast('Не удалось воспроизвести трек');
 
 const tg=()=>au.paused?au.play().catch(()=>{}):au.pause();
@@ -279,7 +344,10 @@ closeF=()=>{full.classList.remove('open');if(full.dataset.h)history.back()};
 onpopstate=()=>{full.classList.remove('open');full.dataset.h=''};
 cl.onclick=closeF;
 mini.onclick=e=>{if(sw){sw=0;return}if(!e.target.closest('button'))openF()};
-lst.onclick=e=>{if(sw){sw=0;return}const it=e.target.closest('.it');if(it)play(+it.dataset.i,L)};
+lst.onclick=e=>{if(sw){sw=0;return}
+ const c=e.target.closest('.cd');if(c){play(+c.dataset.i,SEC[+c.dataset.s].a);return}
+ const p=e.target.closest('[data-p]');if(p){play(0,SEC[+p.dataset.p].a);return}
+ const it=e.target.closest('.it');if(it)play(+it.dataset.i,L)};
 document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.t));
 q.oninput=()=>{clearTimeout(tm);tm=setTimeout(view,700)};
 q.onkeydown=e=>{if(e.key=='Enter'){clearTimeout(tm);view();q.blur()}};
@@ -305,16 +373,38 @@ swipe(ftop,0,{x:1,y:1,
  move:(el,d,a)=>{if(a=='y'){full.style.transition='none';full.style.transform='translateY('+Math.max(0,d)+'px)'}else{cw.style.transition='none';cw.style.transform='translateX('+d+'px) rotate('+d/14+'deg)'}},
  end:(el,d,a)=>{full.style.transition='';full.style.transform='';cw.style.transition='';cw.style.transform='';if(a=='y'&&d>120)closeF();if(a=='x'&&Math.abs(d)>80)step(d<0?1:-1)}});
 
-// оформление
-function apply(){document.documentElement.dataset.th=C.th;theme();cvc();
- document.querySelectorAll('#cfg [data-k]').forEach(b=>b.classList.toggle('on',String(C[b.dataset.k])==b.dataset.v));save()}
+// оформление и аккаунт
+function apply(){const d=document.documentElement;d.dataset.th=C.th;d.dataset.bl=C.bl;theme();cvc();
+ document.querySelectorAll('#cfg [data-k]').forEach(b=>{const on=String(C[b.dataset.k])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});save()}
 cfg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
- if(k=='hue')C.dyn=0;C[k]=k=='dyn'?1-C.dyn:isNaN(v)?v:+v;apply();if(k=='sh'&&L.length)draw(L,'')};
-cfgb.onclick=()=>{cidi.value=C.cid;document.body.classList.add('co')};
+ if(k=='hue')C.dyn=0;C[k]=/^(dyn|bl|ap)$/.test(k)?1-C[k]:isNaN(v)?v:+v;apply();
+ if(k=='sh'){if(tab=='top'&&SEC.length)drawRecs();else if(L.length)draw(L,'')}};
+cfgb.onclick=()=>{cidi.value=C.cid;accUI();document.body.classList.add('co')};
 scrim.onclick=()=>document.body.classList.remove('co');
 cidb.onclick=async()=>{const v=cidi.value.trim();
  if(v){C.cid=v;save();toast('client_id сохранён')}
  else try{await cid(1);cidi.value=C.cid;toast('client_id обновлён')}catch(e){toast(e.message=='Failed to fetch'?'Нужен APK или вставь client_id вручную':e.message)}};
+
+const accUI=()=>{const m=C.me;aname.textContent=m?m.name:'Вход не выполнен';asub.textContent=m?'Личные рекомендации включены':'Войди, чтобы получать личные рекомендации';lgb.textContent=m?'Выйти':'Войти';
+ aav.innerHTML=m&&m.av?'<img src="'+esc(m.av)+'">':'<span>'+esc(m?m.name[0].toUpperCase():'?')+'</span>'},
+setTok=async t=>{C.tok=t;C.me=null;save();
+ try{const m=await api('/me',{});C.me={id:m.id,name:m.username,av:m.avatar_url};toast('Вход выполнен: '+m.username)}catch(e){C.tok='';toast('Не удалось войти: токен не подошёл')}
+ save();accUI();go(tab)};
+// вход: встроенный браузер открывает страницу входа SoundCloud, приложение забирает oauth_token из cookie
+function login(){
+ const ib=window.cordova&&cordova.InAppBrowser;
+ if(!ib){const t=prompt('Вставь oauth_token аккаунта SoundCloud');if(t)setTok(t.trim());return}
+ const r=ib.open('https://soundcloud.com/signin','_blank','location=yes,zoom=no');
+ const p=setInterval(()=>{try{r.executeScript({code:'document.cookie'},v=>{const m=String(v&&v[0]||'').match(/oauth_token=([^;\s]+)/);if(m){clearInterval(p);r.close();setTok(decodeURIComponent(m[1]))}})}catch(e){}},1500);
+ r.addEventListener('exit',()=>clearInterval(p))}
+lgb.onclick=()=>{if(C.tok){C.tok='';C.me=null;save();accUI();go(tab)}else login()};
+
+// отступы системных панелей из Android (edge-to-edge), стекло шапки при прокрутке
+const root=document.documentElement,hd=document.querySelector('header');
+function insets(){try{const[t,b]=KodaInsets.get().split(',');root.style.setProperty('--sat',t+'px');root.style.setProperty('--sab',b+'px')}catch(e){}}
+insets();addEventListener('resize',insets);setTimeout(insets,400);setTimeout(insets,1500);
+new ResizeObserver(()=>root.style.setProperty('--hh',hd.offsetHeight+'px')).observe(hd);
+lst.addEventListener('scroll',()=>document.body.classList.toggle('sc',lst.scrollTop>8),{passive:true});
 
 const mediaActions=[
  ['play',()=>au.play().catch(()=>{})],
@@ -332,5 +422,5 @@ if(nativeMedia){
  mediaActions.forEach(([action,handler])=>{try{navigator.mediaSession.setActionHandler(action,handler)}catch(e){}});
 }
 
-apply();go('top');
+apply();accUI();go('top');
 </script></body></html>
