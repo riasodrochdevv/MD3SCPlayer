@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euxo pipefail
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 esbuild
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 cordova-plugin-inappbrowser@6 esbuild
 
           npx esbuild media-session-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/media-session-bridge.js
           test -s www/media-session-bridge.js
@@ -97,20 +97,57 @@ jobs:
 
           import android.Manifest;
           import android.content.pm.PackageManager;
+          import android.graphics.Color;
           import android.os.Build;
           import android.os.Bundle;
+          import android.view.Window;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
           import androidx.core.app.ActivityCompat;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
+
+            // Gives the web page the real system bar heights (CSS px) for edge-to-edge layout.
+            public class InsetsBridge {
+              @JavascriptInterface
+              public String get() {
+                android.view.WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
+                if (wi == null) return "0,0";
+                Insets b = WindowInsetsCompat.toWindowInsetsCompat(wi)
+                    .getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                float d = getResources().getDisplayMetrics().density;
+                return Math.round(b.top / d) + "," + Math.round(b.bottom / d);
+              }
+            }
+
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
+
+              // Android 13+ requires runtime permission for media notifications.
               if (Build.VERSION.SDK_INT >= 33 &&
                   checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this,
                   new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
               }
+
+              // Edge-to-edge: transparent status and navigation bars, no white strip at the bottom.
+              Window w = getWindow();
+              WindowCompat.setDecorFitsSystemWindows(w, false);
+              w.setStatusBarColor(Color.TRANSPARENT);
+              w.setNavigationBarColor(Color.TRANSPARENT);
+              if (Build.VERSION.SDK_INT >= 29) {
+                w.setNavigationBarContrastEnforced(false);
+              }
+              WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(false);
+              WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightNavigationBars(false);
+
+              WebView wv = getBridge().getWebView();
+              wv.addJavascriptInterface(new InsetsBridge(), "KodaInsets");
             }
           }
           JAVA
@@ -163,13 +200,26 @@ jobs:
             echo "android-res/ not found; keeping Capacitor defaults."
           fi
 
+      - name: Cache debug keystore (keeps the signature stable so updates install over the old app)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
       - name: Build debug APK
         shell: bash
         run: |
           set -euxo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          if ! ./gradlew assembleDebug; then
+            echo "Build with InAppBrowser failed, retrying without it (account login falls back to manual token)"
+            cd ..
+            npm uninstall cordova-plugin-inappbrowser
+            npx cap sync android
+            cd android
+            ./gradlew clean assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -177,3 +227,4 @@ jobs:
           name: koda-sc-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          
