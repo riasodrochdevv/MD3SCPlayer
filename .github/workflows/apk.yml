@@ -225,7 +225,7 @@ jobs:
             cd android
             ./gradlew clean assembleDebug
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-1.2.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-1.3.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
