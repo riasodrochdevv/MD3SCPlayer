@@ -198,6 +198,8 @@ main{padding:var(--hh) 0 calc(var(--sab) + 190px)}
 <div class="row"><span>Цвет из обложки</span><button class="swt" role="switch" data-k="dyn" data-v="1" aria-label="Цвет из обложки"><i></i></button></div>
 <div class="row"><span>Размытие (стекло)</span><button class="swt" role="switch" data-k="bl" data-v="1" aria-label="Размытие (стекло)"><i></i></button></div>
 <div class="row"><span>Автоплей похожих треков</span><button class="swt" role="switch" data-k="ap" data-v="1" aria-label="Автоплей похожих треков"><i></i></button></div>
+<div class="row"><span>Синхронизировать лайки</span><button class="swt" role="switch" data-k="sy" data-v="1" aria-label="Синхронизировать лайки"><i></i></button></div>
+<div class="row"><div class="tx"><b>Лайки SoundCloud</b><span id="syi"></span></div><button class="tb" id="syb">Синхронизировать</button></div>
 <p class="lb">Форма обложек</p><div><button class="ch" data-k="sh" data-v="auto">Авто</button><button class="ch" data-k="sh" data-v="cookie">Куки</button><button class="ch" data-k="sh" data-v="flower">Цветок</button><button class="ch" data-k="sh" data-v="sunny">Солнце</button><button class="ch" data-k="sh" data-v="clover">Клевер</button><button class="ch" data-k="sh" data-v="burst">Взрыв</button><button class="ch" data-k="sh" data-v="squircle">Сквиркл</button><button class="ch" data-k="sh" data-v="circle">Круг</button></div>
 <p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
 <p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
@@ -210,7 +212,7 @@ SH={circle:()=>1,squircle:t=>.9/(Math.cos(t)**4+Math.sin(t)**4)**.25,cookie:t=>.
 // фигуры Material 3 Expressive: одинаковое число вершин, поэтому clip-path плавно перетекает из одной в другую
 document.head.appendChild(document.createElement('style')).textContent=Object.entries(SH).map(([k,f])=>'.s-'+k+'{clip-path:polygon('+Array.from({length:90},(_,i)=>{const t=i/90*6.2832,r=f(t)*49,a=t-1.5708;return(50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%'}).join(',')+')}').join('');
 
-let C=Object.assign({th:'dark',hue:265,dyn:1,bl:1,ap:1,sh:'auto',cid:'',tok:'',me:null},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
+let C=Object.assign({th:'dark',hue:265,dyn:1,bl:1,ap:1,sh:'auto',cid:'',tok:'',me:null,sy:1,st:0},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
 Q=[],L=[],I=-1,shuf=0,rep=0,tab='top',TOP=null,sw=0,dn=0,rq=0,ptk=0,tm,snt,li=0;
 const nativeMedia=window.KodaMediaSession||null;
 // Native MediaSession calls are isolated so a rejected plugin call cannot
@@ -262,10 +264,11 @@ async function api(p,o){
  for(let n=0;n<2;n++){const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(n)})),{headers:hdr()});
   if(r.ok)return r.json();if(r.status!=401&&r.status!=403)break}
  throw Error('SoundCloud не ответил. Если так всегда, обнови client_id в настройках')}
-async function src(t){
+async function src(t,re){
  const tc=t.tc.find(x=>x.format.protocol=='progressive')||t.tc.find(x=>x.format.protocol=='hls');
  if(!tc)throw Error('Нет потока');
  const r=await(await fetch(tc.url+(tc.url.includes('?')?'&':'?')+new URLSearchParams({client_id:await cid(),track_authorization:t.ta||''}),{headers:hdr()})).json();
+ if(!r.url&&!re){const n=norm(await api('/tracks/'+t.id,{}));t.ta=n.ta;t.tc=n.tc;return src(t,1)}
  return r.url}
 // Скачивание: только если автор включил загрузку. Если нет, но автор дал ссылку на покупку/свободную загрузку, открываем её.
 let DLO=0,lyo=0,lyT=null,lyI=-1;
@@ -339,7 +342,7 @@ async function recs(id){
 async function view(){
  const id=++rq;
  if(tab=='fav'){draw(F,'Нажми сердечко в плеере или смахни трек вправо');
-  if(C.tok&&C.me)try{const r=await api('/users/'+C.me.id+'/track_likes',{limit:50});if(id==rq&&tab=='fav')draw(uniq(F.concat(r.collection.map(x=>x.track).filter(okT).map(norm))),'Пусто')}catch(e){}
+  if(C.tok&&C.me&&C.sy){if(Date.now()-C.st>6e4)syncLikes(1)}else if(C.tok&&C.me)try{const r=await api('/users/'+C.me.id+'/track_likes',{limit:50});if(id==rq&&tab=='fav')draw(uniq(F.concat(r.collection.map(x=>x.track).filter(okT).map(norm))),'Пусто')}catch(e){}
   return}
  lst.innerHTML='<div class="ld s-cookie"></div>';
  try{
@@ -351,7 +354,32 @@ function go(t){tab=t;document.querySelectorAll('.nv').forEach(b=>b.classList.tog
 async function auto(){const t=Q[I];if(!t||!C.ap)return;
  try{const r=await api('/tracks/'+t.id+'/related',{limit:15});const a=uniq(r.collection.filter(okT).map(norm)).filter(x=>!Q.some(z=>z.id==x.id));if(a.length){Q.push(...a);step(1)}}catch(e){}}
 
-function toggleFav(t){if(!t)return;const i=F.findIndex(f=>f.id==t.id);i<0?F.unshift(t):F.splice(i,1);localStorage.kf=JSON.stringify(F);toast(i<0?'Добавлено в избранное':'Убрано из избранного');favUI();if(tab=='fav')view()}
+function toggleFav(t){if(!t)return;const i=F.findIndex(f=>f.id==t.id);i<0?F.unshift(t):F.splice(i,1);saveF();toast(i<0?'Добавлено в избранное':'Убрано из избранного');favUI();if(tab=='fav')view();
+ if(C.sy&&C.tok&&C.me)likeReq(t,i<0).then(ok=>{if(!ok)return;SY=SY.filter(x=>x!=t.id);if(i<0)SY.push(t.id);saveF()})}
+
+// синхронизация лайков с аккаунтом SoundCloud в обе стороны.
+// SY — id, которые уже были синхронизированы: по нему видно, где трек удалили, а где добавили.
+let SY=JSON.parse(localStorage.ks||'[]'),syncing=0;
+const saveF=()=>{localStorage.kf=JSON.stringify(F);localStorage.ks=JSON.stringify(SY)},
+hrefApi=async u=>{for(let n=0;n<2;n++){const r=await fetch(u+(u.includes('?')?'&':'?')+'client_id='+await cid(n),{headers:hdr()});if(r.ok)return r.json();if(r.status!=401&&r.status!=403)break}throw Error('SoundCloud не ответил')},
+likeReq=async(t,on)=>{try{return(await fetch(API+'/users/'+C.me.id+'/track_likes/'+t.id+'?client_id='+await cid(),{method:on?'PUT':'DELETE',headers:hdr()})).ok}catch(e){return false}};
+async function syncLikes(quiet){
+ if(!C.sy||!C.tok||!C.me||syncing)return;syncing=1;
+ try{
+  let r=await api('/users/'+C.me.id+'/track_likes',{limit:200}),raw=r.collection||[];
+  for(let n=0;r.next_href&&n<14;n++){r=await hrefApi(r.next_href);raw=raw.concat(r.collection||[])}
+  const R=uniq(raw.map(x=>x.track).filter(okT).map(norm)),rs=new Set(R.map(t=>t.id)),ss=new Set(SY),fs=new Set(F.map(t=>t.id)),
+  push=F.filter(t=>!rs.has(t.id)&&!ss.has(t.id)),// лайкнули у нас, в SoundCloud ещё нет
+  del=R.filter(t=>!fs.has(t.id)&&ss.has(t.id)),// убрали у нас, в SoundCloud остался
+  pd=[],dd=new Set();
+  for(const t of push)if(await likeReq(t,1))pd.push(t);
+  for(const t of del)if(await likeReq(t,0))dd.add(t.id);
+  const keep=R.filter(t=>!dd.has(t.id)&&(fs.has(t.id)||!ss.has(t.id))),added=keep.filter(t=>!fs.has(t.id)).length;
+  F=uniq(push.concat(keep));SY=R.filter(t=>!dd.has(t.id)).map(t=>t.id).concat(pd.map(t=>t.id));
+  C.st=Date.now();save();saveF();accUI();favUI();if(tab=='fav')draw(F,'Пусто');
+  if(!quiet||added||pd.length||dd.size)toast('Лайки синхронизированы: '+F.length+(added?', новых '+added:'')+(pd.length?', отправлено '+pd.length:''))
+ }catch(e){console.warn('[sync]',e);if(!quiet)toast('Не удалось синхронизировать: '+e.message)}
+ finally{syncing=0}}
 
 // цвет из обложки (если CDN отдаёт CORS), иначе цвет по названию
 function dyn(u,cb){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const x=document.createElement('canvas').getContext('2d');x.canvas.width=x.canvas.height=8;x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let b=0,h=0;for(let i=0;i<256;i+=4){const r=d[i],g=d[i+1],l=d[i+2],m=Math.max(r,g,l),s=m-Math.min(r,g,l);if(s>b){b=s;h=m==r?((g-l)/s+6)%6*60:m==g?((l-r)/s+2)*60:((r-g)/s+4)*60}}if(b>20)cb(Math.round(h))}catch(e){}};im.src=u}
@@ -442,7 +470,7 @@ swipe(ftop,0,{x:1,y:1,
 function apply(){const d=document.documentElement;d.dataset.th=C.th;d.dataset.bl=C.bl;theme();cvc();
  document.querySelectorAll('#cfg [data-k]').forEach(b=>{const on=String(C[b.dataset.k])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});save()}
 cfg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
- if(k=='hue')C.dyn=0;C[k]=/^(dyn|bl|ap)$/.test(k)?1-C[k]:isNaN(v)?v:+v;apply();
+ if(k=='hue')C.dyn=0;C[k]=/^(dyn|bl|ap|sy)$/.test(k)?1-C[k]:isNaN(v)?v:+v;apply();if(k=='sy'&&C.sy)syncLikes();
  if(k=='sh'){if(tab=='top'&&SEC.length)drawRecs();else if(L.length)draw(L,'')}};
 cfgb.onclick=()=>{cidi.value=C.cid;accUI();document.body.classList.add('co')};
 scrim.onclick=()=>document.body.classList.remove('co');
@@ -455,10 +483,10 @@ cidb.onclick=async()=>{const v=cidi.value.trim();
  else try{await cid(1);cidi.value=C.cid;toast('client_id обновлён')}catch(e){toast(e.message=='Failed to fetch'?'Нужен APK или вставь client_id вручную':e.message)}};
 
 const accUI=()=>{const m=C.me;aname.textContent=m?m.name:'Вход не выполнен';asub.textContent=m?'Личные рекомендации включены':'Войди, чтобы получать личные рекомендации';lgb.textContent=m?'Выйти':'Войти';
- aav.innerHTML=m&&m.av?'<img src="'+esc(m.av)+'">':'<span>'+esc(m?m.name[0].toUpperCase():'?')+'</span>'},
+ aav.innerHTML=m&&m.av?'<img src="'+esc(m.av)+'">':'<span>'+esc(m?m.name[0].toUpperCase():'?')+'</span>';syb.disabled=!m;syi.textContent=!m?'Войди, чтобы синхронизировать лайки':C.st?'Обновлено '+new Date(C.st).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · в избранном '+F.length:'Ещё не синхронизировалось'},
 setTok=async t=>{C.tok=t;C.me=null;save();
  try{const m=await api('/me',{});C.me={id:m.id,name:m.username,av:m.avatar_url};toast('Вход выполнен: '+m.username)}catch(e){C.tok='';toast('Не удалось войти: токен не подошёл')}
- save();accUI();go(tab)};
+ save();accUI();go(tab);syncLikes(1)};
 // вход: встроенный браузер открывает страницу входа SoundCloud, приложение забирает oauth_token из cookie
 function login(){
  const ib=window.cordova&&cordova.InAppBrowser;
@@ -466,7 +494,8 @@ function login(){
  const r=ib.open('https://soundcloud.com/signin','_blank','location=yes,zoom=no');
  const p=setInterval(()=>{try{r.executeScript({code:'document.cookie'},v=>{const m=String(v&&v[0]||'').match(/oauth_token=([^;\s]+)/);if(m){clearInterval(p);r.close();setTok(decodeURIComponent(m[1]))}})}catch(e){}},1500);
  r.addEventListener('exit',()=>clearInterval(p))}
-lgb.onclick=()=>{if(C.tok){C.tok='';C.me=null;save();accUI();go(tab)}else login()};
+lgb.onclick=()=>{if(C.tok){C.tok='';C.me=null;C.st=0;save();accUI();go(tab)}else login()}
+syb.onclick=()=>{if(!C.sy)return toast('Включи «Синхронизировать лайки»');syncLikes()};
 
 // отступы системных панелей из Android (edge-to-edge), стекло шапки при прокрутке
 const root=document.documentElement,hd=document.querySelector('header');
@@ -491,5 +520,5 @@ if(nativeMedia){
  mediaActions.forEach(([action,handler])=>{try{navigator.mediaSession.setActionHandler(action,handler)}catch(e){}});
 }
 
-apply();accUI();go('top');
+apply();accUI();go('top');if(C.tok&&C.me)syncLikes(1);
 </script></body></html>
