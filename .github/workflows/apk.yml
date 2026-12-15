@@ -90,9 +90,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
-          # App version 2.0.0 (versionCode 20000)
-          sed -i -E 's/versionCode [0-9]+/versionCode 20000/; s/versionName "[^"]*"/versionName "2.0.0"/' android/app/build.gradle
-          grep -q 'versionName "2.0.0"' android/app/build.gradle
+          # App version 2.1.0 (versionCode 20100)
+          sed -i -E 's/versionCode [0-9]+/versionCode 20100/; s/versionName "[^"]*"/versionName "2.1.0"/' android/app/build.gradle
+          grep -q 'versionName "2.1.0"' android/app/build.gradle
           grep -q 'com.riasodrochhdev.md3scplayer' android/app/build.gradle
 
           # Android 13+ requires runtime permission for media notifications.
@@ -275,11 +275,11 @@ jobs:
             cd android
             ./gradlew clean assembleDebug
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-2.0.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-2.1.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MD3SCPlayer-2.0.0
-          path: android/app/build/outputs/apk/debug/MD3SCPlayer-2.0.0.apk
+          name: MD3SCPlayer-2.1.0
+          path: android/app/build/outputs/apk/debug/MD3SCPlayer-2.1.0.apk
           if-no-files-found: error
