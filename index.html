@@ -608,7 +608,7 @@ lst.addEventListener('contextmenu',e=>e.preventDefault());
 // библиотека: лайки / плейлисты / история прослушиваний из аккаунта
 lbc.innerHTML=[['likes','Лайки'],['pl','Плейлисты'],['hist','История']].map(([k,n])=>'<button class="fc'+(k=='likes'?' on':'')+'" data-l="'+k+'">'+n+'</button>').join('');
 lbc.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;LIB=b.dataset.l;PL=null;ttl.textContent='Библиотека';[...lbc.children].forEach(c=>c.classList.toggle('on',c==b));view()};
-async function full(ts){ts=ts.filter(Boolean);const need=ts.filter(t=>!t.media).map(t=>t.id),m={};
+async function hydr(ts){ts=ts.filter(Boolean);const need=ts.filter(t=>!t.media).map(t=>t.id),m={};
  for(let i=0;i<need.length;i+=30)try{const r=await api('/tracks',{ids:need.slice(i,i+30).join(',')});(Array.isArray(r)?r:r.collection||[]).forEach(x=>m[x.id]=x)}catch(e){}
  return uniq(ts.map(t=>t.media?t:m[t.id]).filter(okT).map(norm))}
 const normPl=p=>({id:p.id,title:p.title||'',art:(p.artwork_url||(p.tracks&&p.tracks[0]&&p.tracks[0].artwork_url)||(p.user&&p.user.avatar_url)||'').replace('-large','-t500x500'),n:p.track_count||0,by:p.user?p.user.username:''}),
@@ -617,8 +617,8 @@ async function libView(id){
  if(!C.tok||!C.me)return draw([],'Войди в аккаунт SoundCloud в настройках');
  lst.innerHTML='<div class="ld s-cookie"></div>';const ok=()=>id==rq&&tab=='fav';
  try{
-  if(LIB=='hist'){const r=await api('/me/play-history/tracks',{limit:60}),a=await full((r.collection||[]).map(x=>x.track||{id:x.track_id}));if(ok())draw(a,'История пока пуста')}
-  else if(PL){const r=await api('/playlists/'+PL.id,{}),a=await full(r.tracks||[]);if(ok())draw(a,'В плейлисте нет доступных треков')}
+  if(LIB=='hist'){const r=await api('/me/play-history/tracks',{limit:60}),a=await hydr((r.collection||[]).map(x=>x.track||{id:x.track_id}));if(ok())draw(a,'История пока пуста')}
+  else if(PL){const r=await api('/playlists/'+PL.id,{}),a=await hydr(r.tracks||[]);if(ok())draw(a,'В плейлисте нет доступных треков')}
   else{const[a,b]=await Promise.all([api('/users/'+C.me.id+'/playlists_without_albums',{limit:50}).then(r=>r.collection||[]).catch(()=>[]),api('/users/'+C.me.id+'/playlist_likes',{limit:50}).then(r=>(r.collection||[]).map(x=>x.playlist)).catch(()=>[])]);
    PLS=uniq(a.concat(b).filter(Boolean)).map(normPl);if(ok()){L=[];lst.innerHTML=PLS.length?PLS.map(plRow).join(''):'<p class="em">Плейлистов нет</p>'}}
  }catch(e){if(ok())lst.innerHTML='<p class="em">'+esc(e.message)+'</p>'}}
