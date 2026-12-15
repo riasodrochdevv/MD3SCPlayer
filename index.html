@@ -267,7 +267,7 @@ setInterval(()=>{li++;document.querySelectorAll('.ld').forEach(e=>e.className='l
 // Если автоопределение не сработало, используем сохранённый или запасной ID.
 const DEF_CID='QhVEWrrJKvW4uSU5u5EoI0FTXYUGzy5k',
 UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'},
-hdr=()=>Object.assign({},UA,C.tok?{Authorization:'OAuth '+C.tok}:{});
+hdr=anon=>Object.assign({},UA,C.tok&&!anon?{Authorization:'OAuth '+C.tok}:{});
 async function detect(){
  const home='https://soundcloud.com/',h=await(await fetch(home,{headers:UA})).text();
  let m=h.match(/"hydratable"\s*:\s*"apiClient"\s*,\s*"data"\s*:\s*\{\s*"id"\s*:\s*"(\w{20,40})"/)||h.match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{32})["']/);
@@ -275,13 +275,19 @@ async function detect(){
  const us=[...new Set([...h.matchAll(/<script[^>]+src=["']([^"']+\.js[^"']*)["']/gi)].map(x=>{try{return new URL(x[1],home).href}catch(e){return ''}}).filter(u=>/sndcdn\.com/.test(u)))].reverse();
  for(const u of us){try{const b=await(await fetch(u,{headers:UA})).text();m=b.match(/client_id\s*:\s*"(\w{32})"/)||b.match(/["']client_id["']\s*[,=:]\s*["'](\w{32})["']/);if(m)return m[1]}catch(e){}}
  return null}
+let cidAt=0;
 async function cid(force){
  if(C.cid&&!force)return C.cid;
  let v=null;try{v=await detect()}catch(e){console.warn('[client_id]',e)}
+ if(!v&&force&&Date.now()-cidAt>6e4){cidAt=Date.now();try{v=await cidInApp(1)}catch(e){}}
  C.cid=v||C.cid||DEF_CID;save();if(typeof cidi!=='undefined')cidi.value=C.cid;return C.cid}
 async function api(p,o){
- for(let n=0;n<2;n++){const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(n)})),{headers:hdr()});
-  if(r.ok)return r.json();if(r.status!=401&&r.status!=403)break}
+ let force=0,anon=0;
+ for(let n=0;n<3;n++){
+  const r=await fetch(API+p+'?'+new URLSearchParams(Object.assign({},o,{client_id:await cid(force)})),{headers:hdr(anon)});
+  if(r.ok){if(anon&&C.tok){C.tok='';C.me=null;save();accUI();toast('Сессия SoundCloud истекла, войди в аккаунт заново')}return r.json()}
+  if(r.status!=401&&r.status!=403)break;
+  if(n==0)force=1;else if(n==1&&C.tok){anon=1;force=0}else break}
  throw Error('SoundCloud не ответил. Если так всегда, обнови client_id в настройках')}
 async function src(t,re){
  const tc=t.tc.find(x=>x.format.protocol=='progressive')||t.tc.find(x=>x.format.protocol=='hls');
@@ -504,11 +510,11 @@ const KCS=String.raw`(function(){try{var h=(window.__sc_hydration||[]).filter(fu
 if(!window.__kcs){window.__kcs=1;var us=[].slice.call(document.scripts).map(function(s){return s.src}).filter(function(u){return /sndcdn\.com/.test(u)}).reverse();
 (function n(i){if(i>=us.length||window.__kc)return;fetch(us[i]).then(function(r){return r.text()}).then(function(t){var m=t.match(/client_id\s*:\s*"(\w{32})"/)||t.match(/["']client_id["']\s*[,=:]\s*["'](\w{32})["']/);if(m)window.__kc=m[1];else n(i+1)}).catch(function(){n(i+1)})})(0)}
 return window.__kc||''})()`;
-function cidInApp(){
+function cidInApp(hid){
  const ib=window.cordova&&cordova.InAppBrowser;if(!ib)return Promise.resolve(null);
- return new Promise(res=>{const r=ib.open('https://soundcloud.com/','_blank','location=yes,zoom=no');let n=0,done=0,p;
+ return new Promise(res=>{const r=ib.open('https://soundcloud.com/','_blank',hid?'hidden=yes,location=no':'location=yes,zoom=no');let n=0,done=0,p;
   const fin=v=>{if(done)return;done=1;clearInterval(p);try{r.close()}catch(e){}res(v)};
-  p=setInterval(()=>{if(++n>45)return fin(null);try{r.executeScript({code:KCS},v=>{const m=String(v&&v[0]||'');if(/^\w{32}$/.test(m))fin(m)})}catch(e){}},1000);
+  p=setInterval(()=>{if(++n>(hid?25:45))return fin(null);try{r.executeScript({code:KCS},v=>{const m=String(v&&v[0]||'');if(/^\w{32}$/.test(m))fin(m)})}catch(e){}},1000);
   r.addEventListener('exit',()=>fin(null))})}
 async function refreshCid(){let v=null;try{v=await detect()}catch(e){console.warn('[client_id]',e)}
  if(!v)v=await cidInApp();
