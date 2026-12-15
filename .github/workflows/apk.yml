@@ -240,14 +240,17 @@ jobs:
           python3 - <<'PYSPLASH'
           import re
           from pathlib import Path
-          for f in Path('android/app/src/main/res').glob('values*/styles.xml'):
+          res = Path('android/app/src/main/res')
+          icon = '@drawable/splash_logo' if (res / 'drawable-nodpi' / 'splash_logo.png').exists() else '@mipmap/ic_launcher_foreground'
+          print('splash icon:', icon)
+          for f in res.glob('values*/styles.xml'):
               s = f.read_text(encoding='utf-8')
               m = re.search(r'(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
               if not m or 'SplashScreen' not in m.group(1):
                   print('splash: skipped', f)
                   continue
               body = re.sub(r'\s*<item name="(android:background|windowSplashScreenBackground|windowSplashScreenAnimatedIcon)">.*?</item>', '', m.group(2))
-              body += '\n        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>\n    '
+              body += '\n        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>\n        <item name="windowSplashScreenAnimatedIcon">' + icon + '</item>\n    '
               f.write_text(s[:m.start()] + m.group(1) + body + m.group(3) + s[m.end():], encoding='utf-8')
               print('splash: patched', f)
           PYSPLASH
@@ -280,5 +283,3 @@ jobs:
           name: MD3SCPlayer-2.0.0
           path: android/app/build/outputs/apk/debug/MD3SCPlayer-2.0.0.apk
           if-no-files-found: error
-
-          
