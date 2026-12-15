@@ -90,9 +90,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
-          # App version 1.3.0 (versionCode 10300)
-          sed -i -E 's/versionCode [0-9]+/versionCode 10300/; s/versionName "[^"]*"/versionName "1.3.0"/' android/app/build.gradle
-          grep -q 'versionName "1.3.0"' android/app/build.gradle
+          # App version 2.0.0 (versionCode 20000)
+          sed -i -E 's/versionCode [0-9]+/versionCode 20000/; s/versionName "[^"]*"/versionName "2.0.0"/' android/app/build.gradle
+          grep -q 'versionName "2.0.0"' android/app/build.gradle
           grep -q 'com.riasodrochhdev.md3scplayer' android/app/build.gradle
 
           # Android 13+ requires runtime permission for media notifications.
@@ -105,6 +105,7 @@ jobs:
           import android.graphics.Color;
           import android.os.Build;
           import android.os.Bundle;
+          import android.view.HapticFeedbackConstants;
           import android.view.Window;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebView;
@@ -126,6 +127,32 @@ jobs:
                     .getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
                 float d = getResources().getDisplayMetrics().density;
                 return Math.round(b.top / d) + "," + Math.round(b.bottom / d);
+              }
+            }
+
+            // Цвет акцента системы (Material You, Android 12+) — оттенок для темы приложения.
+            public class ColorBridge {
+              @JavascriptInterface
+              public int hue() {
+                if (Build.VERSION.SDK_INT < 31) return -1;
+                int c = getResources().getColor(android.R.color.system_accent1_500, getTheme());
+                float[] h = new float[3];
+                Color.colorToHSV(c, h);
+                return Math.round(h[0]);
+              }
+            }
+
+            // Системная вибро-отдача без дополнительных разрешений.
+            public class HapticBridge {
+              @JavascriptInterface
+              public void tap(final int kind) {
+                runOnUiThread(() -> {
+                  int f = kind == 0 ? HapticFeedbackConstants.CLOCK_TICK
+                        : kind == 1 ? HapticFeedbackConstants.KEYBOARD_TAP
+                        : kind == 2 ? HapticFeedbackConstants.LONG_PRESS
+                        : (Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS);
+                  getWindow().getDecorView().performHapticFeedback(f);
+                });
               }
             }
 
@@ -153,6 +180,8 @@ jobs:
 
               WebView wv = getBridge().getWebView();
               wv.addJavascriptInterface(new InsetsBridge(), "KodaInsets");
+              wv.addJavascriptInterface(new ColorBridge(), "KodaColors");
+              wv.addJavascriptInterface(new HapticBridge(), "KodaHaptic");
             }
           }
           JAVA
@@ -205,6 +234,24 @@ jobs:
             echo "android-res/ not found; keeping Capacitor defaults."
           fi
 
+      - name: Splash screen (logo on dark background)
+        shell: bash
+        run: |
+          python3 - <<'PYSPLASH'
+          import re
+          from pathlib import Path
+          for f in Path('android/app/src/main/res').glob('values*/styles.xml'):
+              s = f.read_text(encoding='utf-8')
+              m = re.search(r'(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
+              if not m or 'SplashScreen' not in m.group(1):
+                  print('splash: skipped', f)
+                  continue
+              body = re.sub(r'\s*<item name="(android:background|windowSplashScreenBackground|windowSplashScreenAnimatedIcon)">.*?</item>', '', m.group(2))
+              body += '\n        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>\n    '
+              f.write_text(s[:m.start()] + m.group(1) + body + m.group(3) + s[m.end():], encoding='utf-8')
+              print('splash: patched', f)
+          PYSPLASH
+
       - name: Cache debug keystore (keeps the signature stable so updates install over the old app)
         uses: actions/cache@v4
         with:
@@ -225,12 +272,13 @@ jobs:
             cd android
             ./gradlew clean assembleDebug
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-1.3.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MD3SCPlayer-2.0.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MD3SCPlayer-1.3.0
-          path: android/app/build/outputs/apk/debug/MD3SCPlayer-1.3.0.apk
+          name: MD3SCPlayer-2.0.0
+          path: android/app/build/outputs/apk/debug/MD3SCPlayer-2.0.0.apk
           if-no-files-found: error
+
           
