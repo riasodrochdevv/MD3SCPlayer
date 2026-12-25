@@ -65,10 +65,14 @@ jobs:
         run: |
           set -euxo pipefail
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 cordova-plugin-inappbrowser@6 esbuild
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @jofr/capacitor-media-session@^4 cordova-plugin-inappbrowser@6 hls.js@1 esbuild
 
           npx esbuild media-session-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/media-session-bridge.js
           test -s www/media-session-bridge.js
+
+          # hls.js: запасной HLS-плеер для WebView без нативной поддержки (AOSP и т. п.)
+          cp node_modules/hls.js/dist/hls.min.js www/hls.min.js
+          test -s www/hls.min.js
 
           cat > capacitor.config.json <<'CAPACITOR_CONFIG'
           {
@@ -179,6 +183,8 @@ jobs:
               WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightNavigationBars(false);
 
               WebView wv = getBridge().getWebView();
+              // Автозапуск звука из JS без жеста: нужно на WebView без sticky user activation (AOSP).
+              wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
               wv.addJavascriptInterface(new InsetsBridge(), "KodaInsets");
               wv.addJavascriptInterface(new ColorBridge(), "KodaColors");
               wv.addJavascriptInterface(new HapticBridge(), "KodaHaptic");
