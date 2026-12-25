@@ -161,6 +161,23 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input{
 .mi{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border-radius:20px;text-align:left}.mi:active{background:var(--pc)}.mi svg{color:var(--ov)}.mi.on svg{color:var(--pri)}
 .qr{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:20px;touch-action:pan-y;transition:transform .25s var(--sp)}.qr.on{background:var(--pc);color:var(--onpc)}.qr .cv{width:44px;height:44px;font-size:18px}
 .qr.dg{transition:none;z-index:2;position:relative;background:var(--s3);box-shadow:0 6px 20px #0006}.dh{touch-action:none;opacity:.6}
+
+/* v2.1.1: шторка двигается только transform/opacity (без анимации радиуса, больших теней и blur-фильтров) */
+#full{overflow:visible;contain:layout style;will-change:transform,opacity;box-shadow:none;border-radius:28px 28px 0 0;transition:transform .36s cubic-bezier(.3,0,.5,1),opacity .2s .14s linear}
+#full.open{border-radius:28px 28px 0 0;transition:transform .34s cubic-bezier(.2,0,0,1),opacity .1s linear}
+#full.open.set{border-radius:0}
+#full::before{content:'';position:absolute;left:0;right:0;top:-36px;height:36px;background:linear-gradient(transparent,rgba(0,0,0,.42));pointer-events:none}
+#fbg{inset:0;border-radius:inherit;filter:none;opacity:.5}
+#fcv,#fcv>*{animation-play-state:paused!important}
+.playing #full.open #fcv,.playing #full.open #fcv>*{animation-play-state:running!important}
+#scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+.co #scrim,.bo #scrim{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* как у VKX: при раскрытии капсула с навигацией уезжают, при сворачивании мини-плеер «оседает» сверху вниз, навигация подъезжает снизу */
+#nav{transition:transform .46s cubic-bezier(.2,0,0,1)}
+#dock.lifted #mini{transform:translateY(-56px);transition:transform .22s cubic-bezier(.4,0,1,1)}
+#dock.lifted #nav{transform:translateY(14px);transition:transform .22s cubic-bezier(.4,0,1,1)}
+#dock.unl #mini,#dock.unl #nav{transition:transform .46s cubic-bezier(.2,0,0,1) .1s}
+.dg{font:11px/1.4 monospace;white-space:pre-wrap;color:var(--ov);margin:4px 0 0}.dg:empty{display:none}
 </style></head><body>
 <svg style="position:absolute;width:0;height:0"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -216,10 +233,13 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input{
 <div class="row"><span>Тактильный отклик</span><button class="swt" role="switch" data-k="hp" data-v="1" aria-label="Тактильный отклик"><i></i></button></div>
 <div class="row"><div class="tx"><b>Лайки SoundCloud</b><span id="syi"></span></div><button class="tb" id="syb">Синхронизировать</button></div>
 <p class="lb">Форма обложек</p><div><button class="ch" data-k="sh" data-v="auto">Авто</button><button class="ch" data-k="sh" data-v="cookie">Куки</button><button class="ch" data-k="sh" data-v="flower">Цветок</button><button class="ch" data-k="sh" data-v="sunny">Солнце</button><button class="ch" data-k="sh" data-v="clover">Клевер</button><button class="ch" data-k="sh" data-v="burst">Взрыв</button><button class="ch" data-k="sh" data-v="squircle">Сквиркл</button><button class="ch" data-k="sh" data-v="circle">Круг</button></div>
+<p class="lb">Язык</p><div class="seg"><button data-k="lg" data-v="auto">Авто</button><button data-k="lg" data-v="ru">Русский</button><button data-k="lg" data-v="en">English</button></div>
 <p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
+<div class="row"><span>Диагностика звука</span><button class="tb" id="dgb">Проверить</button></div><pre class="dg" id="dg"></pre>
 <p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
 <div id="bs"><h3 id="bsh"></h3><div id="bsl"></div></div>
 <div id="snack"></div><audio id="au" preload="auto"></audio>
+<script src="./hls.min.js"></script>
 <script src="./media-session-bridge.js"></script>
 
 <script>
@@ -228,7 +248,7 @@ SH={circle:()=>1,squircle:t=>.9/(Math.cos(t)**4+Math.sin(t)**4)**.25,cookie:t=>.
 // фигуры Material 3 Expressive: одинаковое число вершин, поэтому clip-path плавно перетекает из одной в другую
 document.head.appendChild(document.createElement('style')).textContent=Object.entries(SH).map(([k,f])=>'.s-'+k+'{clip-path:polygon('+Array.from({length:90},(_,i)=>{const t=i/90*6.2832,r=f(t)*49,a=t-1.5708;return(50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%'}).join(',')+')}').join('');
 
-let C=Object.assign({th:'dark',hue:25,dyn:1,bl:1,ap:1,sh:'auto',cid:'',tok:'',me:null,sy:1,st:0,md:0,hp:1,v:0},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
+let C=Object.assign({th:'dark',hue:25,dyn:1,bl:1,ap:1,sh:'auto',cid:'',tok:'',me:null,sy:1,st:0,md:0,hp:1,lg:'auto',v:0},JSON.parse(localStorage.kc||'{}')),F=JSON.parse(localStorage.kf||'[]'),
 Q=[],L=[],I=-1,shuf=0,rep=0,tab='top',TOP=null,sw=0,dn=0,rq=0,ptk=0,tm,snt,li=0;
 if(C.v<2){C.hue=25;C.v=2}// акцент по умолчанию под иконку
 let SYSH=null;try{const v=KodaColors.hue();if(v>=0)SYSH=v}catch(e){}// цвет системы (Material You), Android 12+
@@ -289,12 +309,83 @@ async function api(p,o){
   if(r.status!=401&&r.status!=403)break;
   if(n==0)force=1;else if(n==1&&C.tok){anon=1;force=0}else break}
  throw Error('SoundCloud не ответил. Если так всегда, обнови client_id в настройках')}
-async function src(t,re){
- const tc=t.tc.find(x=>x.format.protocol=='progressive')||t.tc.find(x=>x.format.protocol=='hls');
- if(!tc)throw Error('Нет потока');
+// Потоки: сначала MP3 (progressive), потом HLS. Если WebView не умеет HLS (AOSP, открытые сборки Chromium), подключается hls.js.
+let HLS=null,trying=0;
+const nativeHls=()=>!!au.canPlayType('application/vnd.apple.mpegurl'),
+cands=t=>{const a=(t.tc||[]).filter(x=>x.format&&/^(progressive|hls)$/.test(x.format.protocol)),m=x=>/mpeg/.test(x.format.mime_type||''),p=x=>x.format.protocol=='progressive';
+ return[...a.filter(x=>p(x)&&m(x)),...a.filter(x=>!p(x)&&m(x)),...a.filter(x=>p(x)&&!m(x)),...a.filter(x=>!p(x)&&!m(x))]},
+errMsg=e=>{const n=(e&&e.name)||'',m=(e&&e.message)||'';
+ if(n=='NotAllowedError')return 'Воспроизведение заблокировано системой, нажми play ещё раз';
+ if(/media 4|NotSupported|hls|HLS|timeout/.test(n+m))return 'Не удалось воспроизвести: формат не поддерживается этим WebView ('+m+')';
+ return 'Не удалось воспроизвести трек'+(m?' ('+m+')':'')};
+async function streamUrl(t,tc,re){
  const r=await(await fetch(tc.url+(tc.url.includes('?')?'&':'?')+new URLSearchParams({client_id:await cid(),track_authorization:t.ta||''}),{headers:hdr()})).json();
- if(!r.url&&!re){const n=norm(await api('/tracks/'+t.id,{}));t.ta=n.ta;t.tc=n.tc;return src(t,1)}
- return r.url}
+ if(!r.url&&!re){const n=norm(await api('/tracks/'+t.id,{}));t.ta=n.ta;t.tc=n.tc;
+  return streamUrl(t,cands(t).find(x=>x.format.protocol==tc.format.protocol&&x.format.mime_type==tc.format.mime_type)||tc,1)}
+ if(!r.url)throw Error('нет ссылки на поток');return r.url}
+function loadSrc(url,useHls){return new Promise((ok,no)=>{
+ if(HLS){try{HLS.destroy()}catch(e){}HLS=null}
+ let to;
+ const end=()=>{clearTimeout(to);au.removeEventListener('canplay',y);au.removeEventListener('error',n)},
+ y=()=>{end();ok()},
+ n=()=>{end();no(Error('media '+(au.error?au.error.code:'?')))};
+ to=setTimeout(()=>{end();no(Error('timeout'))},14000);
+ au.addEventListener('canplay',y);au.addEventListener('error',n);
+ if(useHls){HLS=new Hls({enableWorker:true});HLS.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){end();no(Error('hls '+d.details))}});HLS.loadSource(url);HLS.attachMedia(au)}
+ else au.src=url})}
+// Запасной режим для WebView без нормальной сети/HLS (AOSP): файл или сегменты качает нативный HTTP, звук играет из Blob.
+let LASTERR='',blobU=null,cmShown=0;
+const CAP=()=>window.Capacitor,
+NH_OK=()=>{const c=CAP();return !!(c&&(c.nativePromise||(c.Plugins&&c.Plugins.CapacitorHttp)))},
+nh=(m,o)=>{const c=CAP();if(c&&c.nativePromise)return c.nativePromise('CapacitorHttp',m,o);if(c&&c.Plugins&&c.Plugins.CapacitorHttp)return c.Plugins.CapacitorHttp[m](o);return Promise.reject(Error('нет native http'))},
+b64u8=b=>{const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u},
+nHdr=()=>({'User-Agent':UA['User-Agent']});
+async function nativeBlob(url){
+ const r=await nh('get',{url,headers:nHdr(),responseType:'blob'});
+ if(r.status>=400)throw Error('http '+r.status);
+ return URL.createObjectURL(new Blob([b64u8(r.data)],{type:'audio/mpeg'}))}
+async function hlsBlob(url,depth){
+ const pl=String((await nh('get',{url,headers:nHdr(),responseType:'text'})).data),ln=pl.split('\n').map(x=>x.trim());
+ if(ln.some(x=>/^#EXT-X-KEY/.test(x)&&!/METHOD=NONE/.test(x)))throw Error('encrypted hls');
+ if(ln.some(x=>/^#EXT-X-MAP/.test(x)))throw Error('fmp4 hls');
+ const items=ln.filter(x=>x&&x[0]!='#').map(x=>new URL(x,url).href);
+ if(!items.length)throw Error('empty playlist');
+ if(!depth&&ln.some(x=>/^#EXT-X-STREAM-INF/.test(x)))return hlsBlob(items[0],1);
+ const out=new Array(items.length);let i=0,bad=null;
+ const w=async()=>{for(;;){if(bad)return;const k=i++;if(k>=items.length)return;
+  try{const r=await nh('get',{url:items[k],headers:nHdr(),responseType:'blob'});if(r.status>=400)throw Error('seg '+r.status);out[k]=b64u8(r.data)}catch(e){bad=e}}};
+ await Promise.all([w(),w(),w(),w(),w(),w()]);
+ if(bad)throw bad;
+ return URL.createObjectURL(new Blob(out,{type:'audio/mpeg'}))}
+async function startAudio(t,k){
+ if(blobU){URL.revokeObjectURL(blobU);blobU=null}
+ let last=null;const hlsOk=typeof Hls!=='undefined'&&Hls.isSupported(),long=t.dur>2400,
+ fail=e=>{if(e&&e.name=='NotAllowedError')throw e;last=e;LASTERR=(e&&(e.name||'')+' '+(e&&e.message||e));console.warn('[play]',e)},
+ go=async(u,h)=>{await loadSrc(u,h);if(k!=ptk)return 1;await au.play();return 1};
+ for(const tc of cands(t)){
+  if(k!=ptk)return;
+  let url;try{url=await streamUrl(t,tc);if(k!=ptk)return}catch(e){fail(e);continue}
+  const hls=tc.format.protocol=='hls',mp3=/mpeg/.test(tc.format.mime_type||'');
+  // 1) обычный путь: WebView сам грузит и декодирует
+  if(!hls||nativeHls()){try{if(await go(url,0))return}catch(e){fail(e)}}
+  if(k!=ptk)return;
+  // 2) совместимый режим: нативный HTTP качает файл/сегменты, играет Blob
+  if(mp3&&!long&&NH_OK()){
+   try{if(!cmShown){cmShown=1;toast('Совместимый режим: подготавливаю трек…')}
+    const b=hls?await hlsBlob(url):await nativeBlob(url);if(k!=ptk){URL.revokeObjectURL(b);return}
+    blobU=b;if(await go(b,0))return}catch(e){fail(e)}}
+  if(k!=ptk)return;
+  // 3) hls.js (MSE)
+  if(hls&&hlsOk){try{if(await go(url,1))return}catch(e){fail(e)}}
+ }
+ throw last||Error('нет потока')}
+async function diag(){
+ const a=document.createElement('audio'),ct=x=>a.canPlayType(x)||'no',t=Q[I],r=[
+ 'WebView: '+((navigator.userAgent.match(/Chrome\/[\d.]+/)||['?'])[0]),'MP3: '+ct('audio/mpeg'),'AAC: '+ct('audio/mp4; codecs="mp4a.40.2"'),'Opus: '+ct('audio/ogg; codecs="opus"'),'HLS: '+ct('application/vnd.apple.mpegurl'),
+ 'MSE: '+(window.MediaSource?'yes':'no'),'hls.js: '+(typeof Hls!=='undefined'?(Hls.isSupported()?'yes':'no MSE'):'missing'),'native http: '+(NH_OK()?'yes':'no'),
+ 'client_id: '+(C.cid?C.cid.slice(0,6)+'...':'none'),'last error: '+(LASTERR||'none')];
+ if(t&&t.tc)r.push('track: '+t.tc.map(x=>x.format.protocol+' '+(x.format.mime_type||'')).join(' | '));
+ dg.textContent=r.join('\n')}
 // Скачивание: только если автор включил загрузку. Если нет, но автор дал ссылку на покупку/свободную загрузку, открываем её.
 let DLO=0,lyo=0,lyT=null,lyI=-1;
 async function dl(t){
@@ -334,11 +425,11 @@ async function lyFetch(t){
  if(!res&&a&&n)try{const o=await jget('https://api.lyrics.ovh/v1/'+enc(a)+'/'+enc(n));if(o.lyrics)res={sync:null,plain:o.lyrics,src:'lyrics.ovh'}}catch(e){}
  return LY[t.id]=res}
 async function lyShow(){
- const t=Q[I];if(!t)return;lyT=null;lyI=-1;ly.className='';ly.innerHTML='<p>Ищу текст…</p>';
+ const t=Q[I];if(!t)return;lyT=null;lyI=-1;ly.className='';ly.innerHTML='<p>'+T('Ищу текст…')+'</p>';
  const r=await lyFetch(t);if(Q[I]!==t||!lyo)return;
- if(!r){ly.innerHTML='<p>Текст не найден</p><small>Искал в LRCLIB и lyrics.ovh по названию и исполнителю</small>';return}
+ if(!r){ly.innerHTML='<p>'+T('Текст не найден')+'</p><small>'+T('Искал в LRCLIB и lyrics.ovh по названию и исполнителю')+'</small>';return}
  lyT=r.sync&&r.sync.length?r.sync:null;ly.className=lyT?'':'pn';
- ly.innerHTML=(lyT?lyT.map(x=>'<p data-t="'+x.t+'">'+esc(x.s)+'</p>').join(''):r.plain.split('\n').map(l=>l.trim()?'<p>'+esc(l)+'</p>':'<br>').join(''))+'<small>Текст: '+r.src+'</small>'}
+ ly.innerHTML=(lyT?lyT.map(x=>'<p data-t="'+x.t+'">'+esc(x.s)+'</p>').join(''):r.plain.split('\n').map(l=>l.trim()?'<p>'+esc(l)+'</p>':'<br>').join(''))+'<small>'+T('Текст: '+r.src)+'</small>'}
 function lyTick(){let k=-1;const c=au.currentTime+.2;for(let i=0;i<lyT.length;i++){if(lyT[i].t<=c)k=i;else break}
  if(k!=lyI){lyI=k;const ps=ly.querySelectorAll('p[data-t]');ps.forEach((p,i)=>p.classList.toggle('on',i==k));const p=ps[k];if(p)ly.scrollTo({top:p.offsetTop-ly.clientHeight/2+p.offsetHeight/2,behavior:'smooth'})}}
 lyb.onclick=()=>{lyo^=1;full.classList.toggle('lyo',!!lyo);lyb.classList.toggle('on',!!lyo);if(lyo)lyShow()};
@@ -419,16 +510,17 @@ wf.onpointerup=e=>{if(dn){dn=0;if(au.duration)au.currentTime=fr(e)*au.duration}}
 
 function meta(){const t=Q[I];cvc();mcv.innerHTML=fcv.innerHTML=cvIn(t);
  mt.textContent=ft.textContent=t.title;ma.textContent=fa.textContent=t.artist;mini.hidden=false;
- theme();fbg.style.backgroundImage=t.art?'url('+t.art+')':'none';lnk.href=t.link||'#';favUI();dlb.classList.toggle('dim',!t.dl&&!t.buy);
+ theme();fbg.style.backgroundImage=t.art?'url('+t.art.replace('-t500x500','-large')+')':'none';lnk.href=t.link||'#';favUI();dlb.classList.toggle('dim',!t.dl&&!t.buy);
  cw.classList.remove('pop');void cw.offsetWidth;cw.classList.add('pop');
  cur.textContent='0:00';dur.textContent=fmt(t.dur);mp.style.width=0;wave(t);if(lyo)lyShow();
  if(C.dyn&&t.art)dyn(t.art,h=>{if(Q[I]==t)paintHue(h)});
  try{if(navigator.mediaSession&&typeof MediaMetadata!=='undefined')navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'MD3SCPlayer',artist:t.artist||'SoundCloud',artwork:t.art?[{src:t.art,sizes:'512x512',type:'image/jpeg'}]:[]})}catch(e){console.warn('[WebMediaSession]',e)}
   nativeCall('setMetadata',{title:t.title||'MD3SCPlayer',artist:t.artist||'SoundCloud',album:'SoundCloud',artwork:t.art?[{src:t.art,sizes:'512x512',type:'image/jpeg'}]:[]});
 }
-async function play(i,a){if(a)Q=a.slice();I=i;const t=Q[i],k=++ptk;meta();mark();
- try{const u=await src(t);if(k!=ptk)return;au.src=u;await au.play()}
- catch(e){if(k==ptk&&e.name!='AbortError')toast('Не удалось воспроизвести трек')}}
+async function play(i,a){if(a)Q=a.slice();I=i;const t=Q[i],k=++ptk;meta();mark();setTimeout(warm,700);trying=1;
+ try{await startAudio(t,k)}
+ catch(e){if(k==ptk&&(!e||e.name!='AbortError'))toast(errMsg(e))}
+ finally{if(k==ptk)trying=0}}
 function step(d){if(!Q.length)return;let n=I;if(shuf&&Q.length>1){do n=Math.random()*Q.length|0;while(n==I)}else n=(n+d+Q.length)%Q.length;play(n)}
 
 au.onplay=au.onpause=()=>{
@@ -441,7 +533,7 @@ au.ontimeupdate=()=>{const d=au.duration||(Q[I]&&Q[I].dur)||0,p=d?au.currentTime
   const now=Date.now();if(nativeMedia&&d>0&&isFinite(d)&&now-lastNativePosition>900){lastNativePosition=now;nativeCall('setPositionState',{duration:d,playbackRate:1,position:Math.min(au.currentTime,d)})}
 };
 au.onended=()=>{if(slpE){slpE=0;zb.classList.remove('on');toast('Таймер сна: музыка остановлена');return}if(rep==2){au.currentTime=0;au.play()}else if(rep==1||shuf||I<Q.length-1)step(1);else{auto();nativeCall('setPlaybackState',{playbackState:'none'})}};
-au.onerror=()=>toast('Не удалось воспроизвести трек');
+au.onerror=()=>{if(!trying)toast('Ошибка воспроизведения'+(au.error?' (код '+au.error.code+')':''))};
 
 const tg=()=>au.paused?au.play().catch(()=>{}):au.pause();
 mplay.onclick=pp.onclick=tg;nx.onclick=mnext.onclick=()=>step(1);pv.onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
@@ -450,13 +542,21 @@ rpt.onclick=()=>{rep=(rep+1)%3;rpt.classList.toggle('on',rep>0);rpt.querySelecto
 favb.onclick=()=>toggleFav(Q[I]);dlb.onclick=()=>dl(Q[I]);
 
 // плеер как нижняя шторка (как в VKX): жёсткая панель едет до верхней границы мини-плеера, у капсулы плавно растворяется
+let OFF=0,dragging=0,dyv=0,raf=0,warmed=0;
 const off=()=>mini.hidden?innerHeight-120:Math.max(0,mini.getBoundingClientRect().top),
-setOff=()=>full.style.setProperty('--off',off()+'px'),
-drag=y=>{const o=off()||1,p=Math.min(1,Math.max(0,y/o));
- full.style.transition='none';full.style.transform='translateY('+y+'px)';
- full.style.opacity=p<.6?1:Math.max(0,1-(p-.6)/.4);full.style.borderRadius=p>0?'28px 28px 0 0':'0'},
-settle=o=>{['transition','transform','opacity','borderRadius'].forEach(k=>full.style[k]='');setOff();full.classList.toggle('open',!!o);
+setOff=()=>{OFF=off();full.style.setProperty('--off',OFF+'px')},
+// начало жеста: один раз замеряем положение капсулы, дальше за пальцем двигаем только transform/opacity (в кадре rAF)
+dstart=()=>{if(dragging)return;dragging=1;setOff();full.classList.remove('set');full.style.transition='none'},
+drag=y=>{dyv=y;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const p=Math.min(1,Math.max(0,dyv/(OFF||1)));
+ full.style.transform='translate3d(0,'+dyv+'px,0)';full.style.opacity=p<.6?1:Math.max(0,1-(p-.6)/.4)})},
+settle=o=>{cancelAnimationFrame(raf);raf=0;dragging=0;['transition','transform','opacity'].forEach(k=>full.style[k]='');setOff();
+ full.classList.remove('set');full.classList.toggle('open',!!o);dock.classList.toggle('lifted',!!o);
+ if(o)setTimeout(()=>{if(full.classList.contains('open')&&!dragging)full.classList.add('set')},420);
+ else{dock.classList.add('unl');setTimeout(()=>dock.classList.remove('unl'),700)}
  if(o&&!full.dataset.h)try{history.pushState(1,'');full.dataset.h=1}catch(x){}},
+// один раз заранее растеризуем плеер (почти невидимо), чтобы первое раскрытие не рисовало его «на лету»
+warm=()=>{if(warmed)return;warmed=1;full.style.transition='none';full.style.transform='none';full.style.opacity='.01';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{full.style.transition='';full.style.transform='';full.style.opacity=''}))},
 openF=()=>settle(1),
 closeF=()=>{settle(0);if(full.dataset.h)history.back()};
 onpopstate=()=>{settle(0);full.dataset.h=''};
@@ -485,15 +585,54 @@ swipe(lst,'.it',{x:1,
  end:(el,d)=>{const r=el.querySelector('.rw');r.style.transition='';r.style.transform='';const t=L[el.dataset.i];if(d>90)toggleFav(t);else if(d<-90)dl(t)}});
 // капсула: в стороны — трек, вверх — открыть плеер
 swipe(mini,0,{x:1,y:1,
- move:(el,d,a)=>{if(a=='x'){el.style.transition='none';el.style.transform='translateX('+d+'px)'}else{setOff();drag(Math.max(0,off()+Math.min(0,d)))}},
+ move:(el,d,a)=>{if(a=='x'){el.style.transition='none';el.style.transform='translateX('+d+'px)'}else{dstart();drag(Math.max(0,OFF+Math.min(0,d)))}},
  end:(el,d,a)=>{el.style.transition='';el.style.transform='';if(a=='x'){if(Math.abs(d)>80)(hap(1),step(d<0?1:-1))}else settle(d<-60)}});
 // плеер: вниз — свернуть, обложка в стороны — трек
 swipe(ftop,0,{x:1,y:1,
- move:(el,d,a)=>{if(a=='y'){setOff();drag(Math.max(0,d))}else{cw.style.transition='none';cw.style.transform='translateX('+d+'px) rotate('+d/14+'deg)'}},
+ move:(el,d,a)=>{if(a=='y'){dstart();drag(Math.max(0,d))}else{cw.style.transition='none';cw.style.transform='translateX('+d+'px) rotate('+d/14+'deg)'}},
  end:(el,d,a)=>{cw.style.transition='';cw.style.transform='';if(a=='y')d>120?closeF():settle(1);if(a=='x'&&Math.abs(d)>80)(hap(1),step(d<0?1:-1))}});
 
 // оформление и аккаунт
-function apply(){const d=document.documentElement;d.dataset.th=C.th;d.dataset.bl=C.bl;theme();cvc();
+// ---------- English / Русский: словарь + автоперевод текста и атрибутов (MutationObserver) ----------
+const EN={'Авто':'Auto','Автоплей похожих треков':'Autoplay similar tracks','Библиотека':'Library','В избранное':'Add to favorites','Взрыв':'Burst','Войти':'Sign in','Вперёд':'Next','Вход не выполнен':'Not signed in','Ещё':'More','Клевер':'Clover','Круг':'Circle','Куки':'Cookie','Лайки SoundCloud':'SoundCloud likes','Можно скачать':'Downloadable','Назад':'Previous','Настройки':'Settings','Обновить':'Refresh','Оформление':'Appearance','Очередь':'Queue','Перемешать':'Shuffle','Повтор':'Repeat','Поиск':'Search','Поиск на SoundCloud':'Search SoundCloud','Пуск':'Play','Размытие (стекло)':'Blur (glass)','Рекомендации':'For you','Свернуть':'Collapse','Светлая':'Light','Сейчас играет':'Now playing','Синхронизировать':'Sync','Синхронизировать лайки':'Sync likes','Скачать':'Download','Сквиркл':'Squircle','Следующий':'Next track','Солнце':'Sun','Таймер сна':'Sleep timer','Тактильный отклик':'Haptic feedback','Текст песни':'Lyrics','Тема':'Theme','Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.':'Tracks and artwork belong to SoundCloud and the artists. Only tracks whose authors allow downloads can be downloaded.','Тёмная':'Dark','Форма обложек':'Cover shape','Цвет':'Color','Цвет из обложки':'Color from artwork','Цвета Android':'Android colors','Цвета Android (Material You)':'Android colors (Material You)','Цветок':'Flower','определится сам':'detected automatically',
+'Автор не разрешил скачивание этого трека':'The author has not allowed downloading this track','В плейлисте нет доступных треков':'No available tracks in this playlist','В тренде':'Trending','Включи «Синхронизировать лайки»':'Turn on “Sync likes”','Войди в аккаунт SoundCloud в настройках':'Sign in to SoundCloud in Settings','Войди, чтобы получать личные рекомендации':'Sign in to get personal recommendations','Войди, чтобы синхронизировать лайки':'Sign in to sync likes','Воспроизведение заблокировано системой, нажми play ещё раз':'Playback was blocked by the system, press play again','Вставь oauth_token аккаунта SoundCloud':'Paste your SoundCloud account oauth_token','Всё':'All','Выйти':'Sign out','Выключить таймер':'Turn off timer','Готовлю файл…':'Preparing file…','До конца трека':'Until end of track','Добавить в очередь':'Add to queue','Добавлено в избранное':'Added to favorites','Добавлено в очередь':'Added to queue','Ещё не синхронизировалось':'Not synced yet','Играть следующим':'Play next','История':'History','История пока пуста':'History is empty','Ищу новый client_id…':'Looking for a new client_id…','Лайки':'Likes','Личные рекомендации включены':'Personal recommendations are on','Нажми сердечко в плеере или смахни трек вправо':'Tap the heart in the player or swipe a track right','Найди любой трек на SoundCloud':'Find any track on SoundCloud','Не нашёл. Вставь client_id вручную':'Not found. Paste client_id manually','Не удалось войти: токен не подошёл':'Sign-in failed: the token was rejected','Нет доступа к SoundCloud. В браузере мешает CORS, открой APK.':'No access to SoundCloud. CORS blocks it in a browser, use the APK.','Нет треков с разрешённой загрузкой':'No tracks with downloads allowed','Ничего не найдено':'Nothing found','Остановлю после этого трека':'Will stop after this track','Открыть в SoundCloud':'Open in SoundCloud','Очередь пуста':'Queue is empty','Плейлисты':'Playlists','Поделиться':'Share','Пока пусто':'Nothing here yet','Поп':'Pop','Рок':'Rock','Хип-хоп':'Hip-hop','Электро':'Electronic','Похоже на твоё избранное':'Similar to your favorites','Пусто':'Empty','Сессия SoundCloud истекла, войди в аккаунт заново':'SoundCloud session expired, sign in again','Скачать нельзя, открываю страницу автора':'Download not allowed, opening the author’s page','Ссылка скопирована':'Link copied','Сыграет следующим':'Will play next','Таймер сна выключен':'Sleep timer off','Таймер сна: музыка остановлена':'Sleep timer: music stopped','Твоя лента':'Your feed','Топ чарта':'Top charts','Убрано из избранного':'Removed from favorites','Убрать из избранного':'Remove from favorites','Слушать':'Play','Плейлистов нет':'No playlists','Ищу текст…':'Looking for lyrics…','Текст не найден':'Lyrics not found','Искал в LRCLIB и lyrics.ovh по названию и исполнителю':'Searched LRCLIB and lyrics.ovh by title and artist','SoundCloud не выдал файл, открываю страницу трека':'SoundCloud did not provide the file, opening the track page','SoundCloud не ответил':'SoundCloud did not respond','SoundCloud не ответил. Если так всегда, обнови client_id в настройках':'SoundCloud did not respond. If this keeps happening, update client_id in Settings','client_id обновлён':'client_id updated','client_id сохранён':'client_id saved','Переместить':'Move','нет потока':'no stream','нет native http':'no native http','нет ссылки':'no link','нет ссылки на поток':'no stream link','hls не поддерживается':'hls not supported','Язык':'Language','Диагностика звука':'Audio diagnostics','Проверить':'Check','Совместимый режим: подготавливаю трек…':'Compatibility mode: preparing the track…'},
+tr1=x=>EN[x]!==undefined?EN[x]:x,
+ENX=[
+[/^Цвет (\d+)$/,m=>'Color '+m[1]],
+[/^Ошибка воспроизведения(?: \(код (.*)\))?$/,m=>'Playback error'+(m[1]?' (code '+m[1]+')':'')],
+[/^Лайки синхронизированы: (\d+)(?:, новых (\d+))?(?:, отправлено (\d+))?$/,m=>'Likes synced: '+m[1]+(m[2]?', '+m[2]+' new':'')+(m[3]?', '+m[3]+' sent':'')],
+[/^Не удалось синхронизировать: (.*)$/,m=>'Sync failed: '+m[1]],
+[/^Вход выполнен: (.*)$/,m=>'Signed in: '+m[1]],
+[/^Обновлено (.*) · в избранном (\d+)$/,m=>'Updated '+m[1]+' · '+m[2]+' in favorites'],
+[/^Очередь · (\d+)$/,m=>'Queue · '+m[1]],
+[/^Таймер сна(?: · осталось (\d+) мин| · до конца трека)$/,m=>'Sleep timer'+(m[1]?' · '+m[1]+' min left':' · until end of track')],
+[/^Остановлю через (\d+) мин$/,m=>'Will stop in '+m[1]+' min'],
+[/^(\d+) минут$/,m=>m[1]+' minutes'],
+[/^(\d+) треков · (.*)$/,m=>m[1]+' tracks · '+m[2]],
+[/^Не удалось воспроизвести трек(?: \((.*)\))?$/,m=>'Could not play the track'+(m[1]?' ('+tr1(m[1])+')':'')],
+[/^Не удалось воспроизвести: формат не поддерживается этим WebView \((.*)\)$/,m=>'Could not play: this WebView does not support the format ('+tr1(m[1])+')'],
+[/^Текст: (.*)$/,m=>'Lyrics: '+m[1]]],
+CY=/[А-Яа-яЁё]/,AT=['placeholder','aria-label','title'];
+let LG='ru';
+const trs=o=>{const k=o.trim();if(!k)return o;let v=EN[k];if(v===undefined)for(const[re,f]of ENX){const m=k.match(re);if(m){v=f(m);break}}return v===undefined?o:o.replace(k,v)},
+T=x=>LG=='en'?trs(x):x;
+function trText(n){const o=n.__o!==undefined?n.__o:n.nodeValue;if(!o||!CY.test(o))return;
+ const v=LG=='en'?trs(o):o;if(v===o&&n.__o===undefined)return;if(n.__o===undefined)n.__o=o;if(n.nodeValue!==v)n.nodeValue=v}
+function trAttrs(e){for(const a of AT){if(!e.hasAttribute(a))continue;const orig=e.__oa&&e.__oa[a]!==undefined?e.__oa[a]:e.getAttribute(a);if(!CY.test(orig))continue;
+ const v=LG=='en'?trs(orig):orig;if(v===orig&&!(e.__oa&&a in e.__oa))continue;(e.__oa=e.__oa||{})[a]=orig;if(e.getAttribute(a)!==v)e.setAttribute(a,v)}}
+function trWalk(root){
+ if(root.nodeType==3){if(!ly.contains(root))trText(root);return}
+ if(root.nodeType!=1||root==ly||ly.contains(root))return;
+ trAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.nodeType==3){if(!ly.contains(n))trText(n)}else if(!ly.contains(n))trAttrs(n)}}
+new MutationObserver(ms=>{if(LG!='en')return;for(const m of ms){
+ if(m.type=='childList')m.addedNodes.forEach(trWalk);else if(m.type=='characterData'){if(!ly.contains(m.target))trText(m.target)}else if(m.type=='attributes')trAttrs(m.target)}})
+ .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+function setLang(l){const nl=l=='auto'?((navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en'):l;
+ if(nl==LG&&document.documentElement.lang==nl)return;LG=nl;document.documentElement.lang=nl;trWalk(document.body);
+ if(tab=='top'&&SEC.length)drawRecs();else if(tab!='top'&&L.length)draw(L,'')}
+
+function apply(){const d=document.documentElement;setLang(C.lg);d.dataset.th=C.th;d.dataset.bl=C.bl;theme();cvc();
  document.querySelectorAll('#cfg [data-k]').forEach(b=>{const on=String(C[b.dataset.k])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});save()}
 cfg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
  if(k=='hue'){C.dyn=0;C.md=0}C[k]=/^(dyn|bl|ap|sy|md|hp)$/.test(k)?1-C[k]:isNaN(v)?v:+v;apply();if(k=='sy'&&C.sy)syncLikes();
@@ -519,6 +658,7 @@ function cidInApp(hid){
 async function refreshCid(){let v=null;try{v=await detect()}catch(e){console.warn('[client_id]',e)}
  if(!v)v=await cidInApp();
  if(v){C.cid=v;save();cidi.value=v}return v}
+dgb.onclick=diag;
 cidb.onclick=async()=>{const v=cidi.value.trim();
  if(v&&v!=C.cid){C.cid=v;save();toast('client_id сохранён');return}
  toast('Ищу новый client_id…');
@@ -532,7 +672,7 @@ setTok=async t=>{C.tok=t;C.me=null;save();
 // вход: встроенный браузер открывает страницу входа SoundCloud, приложение забирает oauth_token из cookie
 function login(){
  const ib=window.cordova&&cordova.InAppBrowser;
- if(!ib){const t=prompt('Вставь oauth_token аккаунта SoundCloud');if(t)setTok(t.trim());return}
+ if(!ib){const t=prompt(T('Вставь oauth_token аккаунта SoundCloud'));if(t)setTok(t.trim());return}
  const r=ib.open('https://soundcloud.com/signin','_blank','location=yes,zoom=no');
  const p=setInterval(()=>{try{r.executeScript({code:'document.cookie'},v=>{const m=String(v&&v[0]||'').match(/oauth_token=([^;\s]+)/);if(m){clearInterval(p);r.close();setTok(decodeURIComponent(m[1]))}})}catch(e){}},1500);
  r.addEventListener('exit',()=>clearInterval(p))}
