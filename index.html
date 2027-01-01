@@ -188,6 +188,21 @@ body,h1,#full h2{font-family:RF,Roboto,sans-serif}
 .buf #pp{animation:bm 1.4s var(--sp) infinite}@keyframes bm{33%{border-radius:14px;rotate:8deg}66%{border-radius:44px 14px;rotate:-8deg}}
 </style>
 <style>#ly p.on span{background:linear-gradient(90deg,var(--on) var(--f,0%),var(--ol) var(--f,0%));-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+<style>
+.bgx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}#full>.bgx{position:absolute}
+.bgx i{position:absolute;width:75vw;height:75vw;left:-20vw;top:4%;background:var(--pri);opacity:.14;animation:drift 26s ease-in-out infinite alternate paused}
+.bgx i:nth-child(2){left:45vw;top:38%;animation-duration:34s}.bgx i:nth-child(3){left:5vw;top:72%;animation-duration:42s}
+.pl-on .bgx i{animation-play-state:running}@keyframes drift{to{translate:18vw 10vh;rotate:140deg;scale:1.2}}
+[data-bg=off] .bgx,[data-bg=pic] .bgx i{display:none}
+[data-bg=blobs] .bgx i{clip-path:none;border-radius:50%;filter:blur(60px);opacity:.32}
+[data-bg=pic] .bgx{background:var(--img) center/cover}[data-bg=pic] .bgx::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:.62}
+.sh h2{font-size:24px;font-weight:800;font-stretch:115%}
+.hero .cd{width:68vw;max-width:300px}.hero .cd:nth-child(even){width:42vw;max-width:190px}
+.hero .cd .cv{width:100%;height:220px;clip-path:none;border-radius:32px}
+.car.bento{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content}
+.bento .cd{width:124px}.bento .cd .cv{width:124px;height:124px;clip-path:none;border-radius:20px}
+.bento .cd:first-child{grid-row:span 2;width:240px}.bento .cd:first-child .cv{width:240px;height:302px;border-radius:32px}
+</style>
 </head><body>
 <svg style="position:absolute;width:0;height:0"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -233,6 +248,7 @@ body,h1,#full h2{font-family:RF,Roboto,sans-serif}
 <div id="scrim"></div>
 <div id="cfg"><div id="chd"><i class="hd"></i><h3>Настройки</h3></div>
 <div class="acc"><div class="cv s-cookie" id="aav"><span>?</span></div><div class="tx"><b id="aname">Вход не выполнен</b><span id="asub"></span></div><button class="lgb" id="lgb">Войти</button></div>
+<p class="lb">Фон</p><div class="seg"><button data-k="bg" data-v="off">Нет</button><button data-k="bg" data-v="shapes">Фигуры</button><button data-k="bg" data-v="blobs">Пятна</button><button data-k="bg" data-v="pic">Обои</button></div>
 <p class="lb">Тема</p><div class="seg"><button data-k="th" data-v="dark">Тёмная</button><button data-k="th" data-v="amoled">AMOLED</button><button data-k="th" data-v="light">Светлая</button></div>
 <p class="lb">Цвет</p><div><button class="sw2" data-k="hue" data-v="265" style="--c:265" aria-label="Цвет 265"></button><button class="sw2" data-k="hue" data-v="215" style="--c:215" aria-label="Цвет 215"></button><button class="sw2" data-k="hue" data-v="170" style="--c:170" aria-label="Цвет 170"></button><button class="sw2" data-k="hue" data-v="120" style="--c:120" aria-label="Цвет 120"></button><button class="sw2" data-k="hue" data-v="60" style="--c:60" aria-label="Цвет 60"></button><button class="sw2" data-k="hue" data-v="25" style="--c:25" aria-label="Цвет 25"></button><button class="sw2" data-k="hue" data-v="340" style="--c:340" aria-label="Цвет 340"></button><button class="sw2" data-k="hue" data-v="300" style="--c:300" aria-label="Цвет 300"></button></div>
 <div class="row"><span>Цвет из обложки</span><button class="swt" role="switch" data-k="dyn" data-v="1" aria-label="Цвет из обложки"><i></i></button></div>
@@ -455,7 +471,7 @@ card=(t,si,i)=>'<div class="cd" data-s="'+si+'" data-i="'+i+'"><div class="cv '+
 gen.innerHTML=GN.map(([n,g],i)=>'<button class="fc'+(i?'':' on')+'" data-g="'+g+'">'+n+'</button>').join('');
 gen.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;G=b.dataset.g;[...gen.children].forEach(c=>c.classList.toggle('on',c==b));view()};
 function draw(a,e){L=a;lst.innerHTML=a.length?a.map(row).join(''):'<p class="em">'+e+'</p>'}
-function drawRecs(){L=[];lst.innerHTML=SEC.map((x,i)=>'<div class="sh"><h2>'+esc(x.t)+'</h2><button class="tb" data-p="'+i+'">Слушать</button></div><div class="car">'+x.a.map((t,j)=>card(t,i,j)).join('')+'</div>').join('')}
+function drawRecs(){L=[];lst.innerHTML=SEC.map((x,i)=>'<div class="sh"><h2>'+esc(x.t)+'</h2><button class="tb" data-p="'+i+'">Слушать</button></div><div class="car'+([' hero',' bento'][i]||'')+'">'+x.a.map((t,j)=>card(t,i,j)).join('')+'</div>').join('')}
 // рекомендации как в SoundCloud: лента (если вошёл), похожее на избранное, тренды, топ чарта
 async function recs(id){
  const jobs=[];
@@ -809,4 +825,15 @@ function px(u){const w=localStorage.getItem('wk');if(!w||!/^https:\/\/[^/?#]*(so
 const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u=='string'?px(u):u,o);
 wki.value=localStorage.getItem('wk')||'';
 wki.onchange=()=>{const v=wki.value.trim();if(v&&!v.startsWith('https://'))return toast('Нужен адрес с https://');localStorage.setItem('wk',v);toast('Сохранено')};
+
+// фон: фигуры, пятна или свои обои
+if(!C.bg)C.bg='off';
+const mkbg=()=>{const d=document.createElement('div');d.className='bgx';d.innerHTML='<i class="s-cookie"></i><i class="s-clover"></i><i class="s-sunny"></i>';return d};
+document.body.append(mkbg());full.prepend(mkbg());
+const bgUI=()=>{document.body.dataset.bg=C.bg;const p=localStorage.getItem('bgimg');if(p)document.body.style.setProperty('--img','url('+p+')')};bgUI();
+const bgf=Object.assign(document.createElement('input'),{type:'file',accept:'image/*'});
+bgf.onchange=()=>{const f=bgf.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
+ try{localStorage.setItem('bgimg',c.toDataURL('image/jpeg',.8));bgUI()}catch(e){toast('Не удалось сохранить фото')}};im.src=URL.createObjectURL(f);bgf.value=''};
+cfg.addEventListener('click',e=>{const b=e.target.closest('[data-k="bg"]');if(!b)return;bgUI();if(b.dataset.v=='pic')bgf.click()});
+au.addEventListener('play',()=>document.body.classList.add('pl-on'));au.addEventListener('pause',()=>document.body.classList.remove('pl-on'));
 </script></body></html>
