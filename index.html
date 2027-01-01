@@ -183,7 +183,6 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input{
 @font-face{font-family:RF;src:url(rf-cyrillic.woff2);font-weight:100 1000;font-stretch:25% 151%;unicode-range:U+0400-052F}
 body,h1,#full h2{font-family:RF,Roboto,sans-serif}
 #full h2.vf{animation:vf .7s var(--sp)}@keyframes vf{from{font-weight:200;font-stretch:75%}}
-#wf{opacity:0}#wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:4;stroke-linecap:round}
 .ctl .ib{transition:transform .3s var(--sp),border-radius .4s var(--sp)}.ctl:has(.pp:active) .ib{transform:scale(.84)}
 #pv:active,#nx:active{border-radius:14px;transform:scaleX(1.18)}
 .buf #pp{animation:bm 1.4s var(--sp) infinite}@keyframes bm{33%{border-radius:14px;rotate:8deg}66%{border-radius:44px 14px;rotate:-8deg}}
@@ -246,6 +245,7 @@ body,h1,#full h2{font-family:RF,Roboto,sans-serif}
 <p class="lb">Форма обложек</p><div><button class="ch" data-k="sh" data-v="auto">Авто</button><button class="ch" data-k="sh" data-v="cookie">Куки</button><button class="ch" data-k="sh" data-v="flower">Цветок</button><button class="ch" data-k="sh" data-v="sunny">Солнце</button><button class="ch" data-k="sh" data-v="clover">Клевер</button><button class="ch" data-k="sh" data-v="burst">Взрыв</button><button class="ch" data-k="sh" data-v="squircle">Сквиркл</button><button class="ch" data-k="sh" data-v="circle">Круг</button></div>
 <p class="lb">Язык</p><div class="seg"><button data-k="lg" data-v="auto">Авто</button><button data-k="lg" data-v="ru">Русский</button><button data-k="lg" data-v="en">English</button></div>
 <p class="lb">client_id SoundCloud</p><div class="cidr"><input id="cidi" placeholder="определится сам"><button class="tb" id="cidb">Обновить</button></div>
+<p class="lb">Свой воркер (прокси)</p><div class="cidr"><input id="wki" placeholder="https://имя.workers.dev"></div><p class="dg">Только свой: он видит запросы и токен входа.</p>
 <div class="row"><span>Диагностика звука</span><button class="tb" id="dgb">Проверить</button></div><pre class="dg" id="dg"></pre>
 <p class="fn">Треки и обложки принадлежат SoundCloud и авторам. Скачать можно только то, что автор разрешил.</p></div>
 <div id="bs"><h3 id="bsh"></h3><div id="bsl"></div></div>
@@ -348,7 +348,7 @@ function loadSrc(url,useHls){return new Promise((ok,no)=>{
 let LASTERR='',blobU=null,cmShown=0;
 const CAP=()=>window.Capacitor,
 NH_OK=()=>{const c=CAP();return !!(c&&(c.nativePromise||(c.Plugins&&c.Plugins.CapacitorHttp)))},
-nh=(m,o)=>{const c=CAP();if(c&&c.nativePromise)return c.nativePromise('CapacitorHttp',m,o);if(c&&c.Plugins&&c.Plugins.CapacitorHttp)return c.Plugins.CapacitorHttp[m](o);return Promise.reject(Error('нет native http'))},
+nh=(m,o)=>{o={...o,url:px(o.url)};const c=CAP();if(c&&c.nativePromise)return c.nativePromise('CapacitorHttp',m,o);if(c&&c.Plugins&&c.Plugins.CapacitorHttp)return c.Plugins.CapacitorHttp[m](o);return Promise.reject(Error('нет native http'))},
 b64u8=b=>{const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u},
 nHdr=()=>({'User-Agent':UA['User-Agent']});
 async function nativeBlob(url){
@@ -380,7 +380,7 @@ async function startAudio(t,k){
   let url;try{url=await streamUrl(t,tc);if(k!=ptk)return}catch(e){fail(e);continue}
   const hls=tc.format.protocol=='hls',mp3=/mpeg/.test(tc.format.mime_type||'');
   // 1) обычный путь: WebView сам грузит и декодирует
-  if(!hls||nativeHls()){try{if(await go(url,0))return}catch(e){fail(e)}}
+  if(!localStorage.getItem('wk')&&(!hls||nativeHls())){try{if(await go(url,0))return}catch(e){fail(e)}}
   if(k!=ptk)return;
   // 2) совместимый режим: нативный HTTP качает файл/сегменты, играет Blob
   if((mp3||/mp4|aac/.test(tc.format.mime_type||''))&&!long&&NH_OK()){
@@ -514,7 +514,7 @@ async function syncLikes(quiet){
 function dyn(u,cb){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const x=document.createElement('canvas').getContext('2d');x.canvas.width=x.canvas.height=8;x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let b=0,h=0;for(let i=0;i<256;i+=4){const r=d[i],g=d[i+1],l=d[i+2],m=Math.max(r,g,l),s=m-Math.min(r,g,l);if(s>b){b=s;h=m==r?((g-l)/s+6)%6*60:m==g?((l-r)/s+2)*60:((r-g)/s+4)*60}}if(b>20)cb(Math.round(h))}catch(e){}};im.src=u}
 
 // волна: настоящая из SoundCloud, пока грузится — декоративная
-const paint=p=>{window.PR=p},
+const paint=p=>[...wf.children].forEach((b,i)=>b.classList.toggle('d',i<p*N)),
 fr=e=>{const r=wf.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
 function wave(t){let s=hh(t)+1;wf.innerHTML=Array.from({length:N},(_,i)=>{s=Math.imul(s,1103515245)+12345>>>0;return'<i style="height:'+(25+(s>>>16)%45+30*Math.abs(Math.sin(i/4)))+'%"></i>'}).join('');paint(0);
  if(t.wave)fetch(t.wave.replace(/\.png.*$/,'.json')).then(r=>r.json()).then(o=>{if(Q[I]!=t)return;const a=o.samples,k=a.length/N,m=o.height||140;[...wf.children].forEach((b,i)=>{let v=0;for(let z=i*k|0;z<(i+1)*k;z++)v=Math.max(v,a[z]||0);b.style.height=Math.max(8,v/m*100)+'%'})}).catch(()=>{})}
@@ -784,20 +784,8 @@ async function libView(id){
 mdr.hidden=SYSH==null;
 apply();accUI();go('top');if(C.tok&&C.me)syncLikes(1);
 
-// волнистый прогресс
-{const w=document.createElement('div');w.style.position='relative';wf.before(w);w.append(wf);
-w.insertAdjacentHTML('beforeend','<svg id="wv"><path stroke="var(--pri)"/><path stroke="var(--ol)"/></svg>');
-const v=w.lastChild,[a,b]=v.children;let amp=0,ph=0;
-(function draw(){requestAnimationFrame(draw);if(!full.classList.contains('open'))return;
-const W=v.clientWidth,h=v.clientHeight/2,x=Math.max(2,(window.PR||0)*(W-4));amp+=((au.paused?0:4)-amp)*.1;if(!au.paused)ph+=.08;
-let d='M2 '+h;for(let i=2;i<x;i+=3)d+='L'+i+' '+(h+amp*Math.sin(i/6.4-ph));
-a.setAttribute('d',d+'M'+x+' '+(h-10)+'v20');b.setAttribute('d','M'+Math.min(W-2,x+9)+' '+h+'H'+(W-2))})()}
-// обложка перелетает из мини-плеера
-const mc=mini.onclick;mini.onclick=e=>{const a=mcv.getBoundingClientRect(),was=sw;mc(e);if(was||e.target.closest('button'))return;
-const r=fcv.getBoundingClientRect(),top=r.top-full.getBoundingClientRect().top,g=fcv.cloneNode(true);g.removeAttribute('id');
-Object.assign(g.style,{position:'fixed',margin:0,zIndex:99,pointerEvents:'none',transformOrigin:'0 0',left:r.left+'px',top:top+'px',width:r.width+'px',height:r.height+'px'});
-document.body.append(g);fcv.style.opacity=0;
-g.animate([{transform:`translate(${a.left-r.left}px,${a.top-top}px) scale(${a.width/r.width})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,0,0,1)'}).onfinish=()=>{g.remove();fcv.style.opacity=''}};
+// обложка плавно вырастает при открытии
+const mc=mini.onclick;mini.onclick=e=>{const was=sw;mc(e);if(!was&&!e.target.closest('button'))cw.animate([{scale:.6},{scale:1}],{duration:450,easing:'cubic-bezier(.2,0,0,1)'})};
 // морфинг загрузки и анимация названия
 const pl0=play;let seq=0;play=async(i,a)=>{const k=++seq;document.body.classList.add('buf');const p=pl0(i,a);ft.classList.remove('vf');void ft.offsetWidth;ft.classList.add('vf');try{await p}finally{if(k==seq)document.body.classList.remove('buf')}};
 window.backP=p=>{if(!full.classList.contains('open'))return;full.style.transition=p?'none':'';full.style.transform=p?`translateY(${p*12}%) scale(${1-p*.1})`:''};
@@ -814,4 +802,11 @@ lyFetch=async t=>{if(LY[t.id]!==undefined)return LY[t.id];const{a,n}=lyQ(t);
  const r=await lf0(t);if(r&&r.sync)r.sync.forEach(synth);return r};
 (function fill(){requestAnimationFrame(fill);if(!lyo||!lyT||!full.classList.contains('open'))return;lyTick();
  const c=au.currentTime;ly.querySelectorAll('p.on span').forEach(e=>e.style.setProperty('--f',Math.min(100,Math.max(0,(c-e.dataset.s)/(e.dataset.d||.01)*100))+'%'))})();
+
+// свой воркер: запросы и потоки SoundCloud идут через него
+function px(u){const w=localStorage.getItem('wk');if(!w||!/^https:\/\/[^/?#]*(soundcloud\.com|sndcdn\.com|soundcloud\.cloud)\//.test(u))return u;
+ const e=encodeURIComponent(u);return w.includes('{url}')?w.replace('{url}',e):w+(w.includes('?')?'&':'?')+'url='+e}
+const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u=='string'?px(u):u,o);
+wki.value=localStorage.getItem('wk')||'';
+wki.onchange=()=>{const v=wki.value.trim();if(v&&!v.startsWith('https://'))return toast('Нужен адрес с https://');localStorage.setItem('wk',v);toast('Сохранено')};
 </script></body></html>
