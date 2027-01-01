@@ -178,7 +178,18 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input{
 #dock.lifted #nav{transform:translateY(14px);transition:transform .22s cubic-bezier(.4,0,1,1)}
 #dock.unl #mini,#dock.unl #nav{transition:transform .46s cubic-bezier(.2,0,0,1) .1s}
 .dg{font:11px/1.4 monospace;white-space:pre-wrap;color:var(--ov);margin:4px 0 0}.dg:empty{display:none}
-</style></head><body>
+</style><style>
+@font-face{font-family:RF;src:url(rf-latin.woff2);font-weight:100 1000;font-stretch:25% 151%;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:RF;src:url(rf-cyrillic.woff2);font-weight:100 1000;font-stretch:25% 151%;unicode-range:U+0400-052F}
+body,h1,#full h2{font-family:RF,Roboto,sans-serif}
+#full h2.vf{animation:vf .7s var(--sp)}@keyframes vf{from{font-weight:200;font-stretch:75%}}
+#wf{opacity:0}#wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:4;stroke-linecap:round}
+.ctl .ib{transition:transform .3s var(--sp),border-radius .4s var(--sp)}.ctl:has(.pp:active) .ib{transform:scale(.84)}
+#pv:active,#nx:active{border-radius:14px;transform:scaleX(1.18)}
+.buf #pp{animation:bm 1.4s var(--sp) infinite}@keyframes bm{33%{border-radius:14px;rotate:8deg}66%{border-radius:44px 14px;rotate:-8deg}}
+</style>
+<style>#ly p.on span{background:linear-gradient(90deg,var(--on) var(--f,0%),var(--ol) var(--f,0%));-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+</head><body>
 <svg style="position:absolute;width:0;height:0"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
@@ -313,7 +324,7 @@ async function api(p,o){
 let HLS=null,trying=0;
 const nativeHls=()=>!!au.canPlayType('application/vnd.apple.mpegurl'),
 cands=t=>{const a=(t.tc||[]).filter(x=>x.format&&/^(progressive|hls)$/.test(x.format.protocol)),m=x=>/mpeg/.test(x.format.mime_type||''),p=x=>x.format.protocol=='progressive';
- return[...a.filter(x=>p(x)&&m(x)),...a.filter(x=>!p(x)&&m(x)),...a.filter(x=>p(x)&&!m(x)),...a.filter(x=>!p(x)&&!m(x))]},
+ const r=x=>/mp4|aac/.test(x.format.mime_type||'')?0:m(x)?(p(x)?1:2):3;return a.sort((x,y)=>r(x)-r(y))},
 errMsg=e=>{const n=(e&&e.name)||'',m=(e&&e.message)||'';
  if(n=='NotAllowedError')return 'Воспроизведение заблокировано системой, нажми play ещё раз';
  if(/media 4|NotSupported|hls|HLS|timeout/.test(n+m))return 'Не удалось воспроизвести: формат не поддерживается этим WebView ('+m+')';
@@ -347,16 +358,18 @@ async function nativeBlob(url){
 async function hlsBlob(url,depth){
  const pl=String((await nh('get',{url,headers:nHdr(),responseType:'text'})).data),ln=pl.split('\n').map(x=>x.trim());
  if(ln.some(x=>/^#EXT-X-KEY/.test(x)&&!/METHOD=NONE/.test(x)))throw Error('encrypted hls');
- if(ln.some(x=>/^#EXT-X-MAP/.test(x)))throw Error('fmp4 hls');
+ const map=(pl.match(/#EXT-X-MAP:.*?URI="([^"]+)"/)||[])[1];
  const items=ln.filter(x=>x&&x[0]!='#').map(x=>new URL(x,url).href);
+ const init=map&&(depth||!/STREAM-INF/.test(pl))?map:null;
  if(!items.length)throw Error('empty playlist');
  if(!depth&&ln.some(x=>/^#EXT-X-STREAM-INF/.test(x)))return hlsBlob(items[0],1);
  const out=new Array(items.length);let i=0,bad=null;
  const w=async()=>{for(;;){if(bad)return;const k=i++;if(k>=items.length)return;
   try{const r=await nh('get',{url:items[k],headers:nHdr(),responseType:'blob'});if(r.status>=400)throw Error('seg '+r.status);out[k]=b64u8(r.data)}catch(e){bad=e}}};
  await Promise.all([w(),w(),w(),w(),w(),w()]);
+ if(init){const r=await nh('get',{url:new URL(init,url).href,headers:nHdr(),responseType:'blob'});out.unshift(b64u8(r.data))}
  if(bad)throw bad;
- return URL.createObjectURL(new Blob(out,{type:'audio/mpeg'}))}
+ return URL.createObjectURL(new Blob(out,{type:map?'audio/mp4':'audio/mpeg'}))}
 async function startAudio(t,k){
  if(blobU){URL.revokeObjectURL(blobU);blobU=null}
  let last=null;const hlsOk=typeof Hls!=='undefined'&&Hls.isSupported(),long=t.dur>2400,
@@ -370,7 +383,7 @@ async function startAudio(t,k){
   if(!hls||nativeHls()){try{if(await go(url,0))return}catch(e){fail(e)}}
   if(k!=ptk)return;
   // 2) совместимый режим: нативный HTTP качает файл/сегменты, играет Blob
-  if(mp3&&!long&&NH_OK()){
+  if((mp3||/mp4|aac/.test(tc.format.mime_type||''))&&!long&&NH_OK()){
    try{if(!cmShown){cmShown=1;toast('Совместимый режим: подготавливаю трек…')}
     const b=hls?await hlsBlob(url):await nativeBlob(url);if(k!=ptk){URL.revokeObjectURL(b);return}
     blobU=b;if(await go(b,0))return}catch(e){fail(e)}}
@@ -429,7 +442,7 @@ async function lyShow(){
  const r=await lyFetch(t);if(Q[I]!==t||!lyo)return;
  if(!r){ly.innerHTML='<p>'+T('Текст не найден')+'</p><small>'+T('Искал в LRCLIB и lyrics.ovh по названию и исполнителю')+'</small>';return}
  lyT=r.sync&&r.sync.length?r.sync:null;ly.className=lyT?'':'pn';
- ly.innerHTML=(lyT?lyT.map(x=>'<p data-t="'+x.t+'">'+esc(x.s)+'</p>').join(''):r.plain.split('\n').map(l=>l.trim()?'<p>'+esc(l)+'</p>':'<br>').join(''))+'<small>'+T('Текст: '+r.src)+'</small>'}
+ ly.innerHTML=(lyT?lyT.map(x=>'<p data-t="'+x.t+'">'+(x.w?x.w.map(y=>'<span data-s="'+y.t+'" data-d="'+y.d+'">'+esc(y.s)+'</span>').join(''):esc(x.s))+'</p>').join(''):r.plain.split('\n').map(l=>l.trim()?'<p>'+esc(l)+'</p>':'<br>').join(''))+'<small>'+T('Текст: LRCLIB').replace('LRCLIB',r.src)+'</small>'}
 function lyTick(){let k=-1;const c=au.currentTime+.2;for(let i=0;i<lyT.length;i++){if(lyT[i].t<=c)k=i;else break}
  if(k!=lyI){lyI=k;const ps=ly.querySelectorAll('p[data-t]');ps.forEach((p,i)=>p.classList.toggle('on',i==k));const p=ps[k];if(p)ly.scrollTo({top:p.offsetTop-ly.clientHeight/2+p.offsetHeight/2,behavior:'smooth'})}}
 lyb.onclick=()=>{lyo^=1;full.classList.toggle('lyo',!!lyo);lyb.classList.toggle('on',!!lyo);if(lyo)lyShow()};
@@ -501,7 +514,7 @@ async function syncLikes(quiet){
 function dyn(u,cb){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const x=document.createElement('canvas').getContext('2d');x.canvas.width=x.canvas.height=8;x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let b=0,h=0;for(let i=0;i<256;i+=4){const r=d[i],g=d[i+1],l=d[i+2],m=Math.max(r,g,l),s=m-Math.min(r,g,l);if(s>b){b=s;h=m==r?((g-l)/s+6)%6*60:m==g?((l-r)/s+2)*60:((r-g)/s+4)*60}}if(b>20)cb(Math.round(h))}catch(e){}};im.src=u}
 
 // волна: настоящая из SoundCloud, пока грузится — декоративная
-const paint=p=>[...wf.children].forEach((b,i)=>b.classList.toggle('d',i<p*N)),
+const paint=p=>{window.PR=p},
 fr=e=>{const r=wf.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
 function wave(t){let s=hh(t)+1;wf.innerHTML=Array.from({length:N},(_,i)=>{s=Math.imul(s,1103515245)+12345>>>0;return'<i style="height:'+(25+(s>>>16)%45+30*Math.abs(Math.sin(i/4)))+'%"></i>'}).join('');paint(0);
  if(t.wave)fetch(t.wave.replace(/\.png.*$/,'.json')).then(r=>r.json()).then(o=>{if(Q[I]!=t)return;const a=o.samples,k=a.length/N,m=o.height||140;[...wf.children].forEach((b,i)=>{let v=0;for(let z=i*k|0;z<(i+1)*k;z++)v=Math.max(v,a[z]||0);b.style.height=Math.max(8,v/m*100)+'%'})}).catch(()=>{})}
@@ -770,4 +783,35 @@ async function libView(id){
  }catch(e){if(ok())lst.innerHTML='<p class="em">'+esc(e.message)+'</p>'}}
 mdr.hidden=SYSH==null;
 apply();accUI();go('top');if(C.tok&&C.me)syncLikes(1);
+
+// волнистый прогресс
+{const w=document.createElement('div');w.style.position='relative';wf.before(w);w.append(wf);
+w.insertAdjacentHTML('beforeend','<svg id="wv"><path stroke="var(--pri)"/><path stroke="var(--ol)"/></svg>');
+const v=w.lastChild,[a,b]=v.children;let amp=0,ph=0;
+(function draw(){requestAnimationFrame(draw);if(!full.classList.contains('open'))return;
+const W=v.clientWidth,h=v.clientHeight/2,x=Math.max(2,(window.PR||0)*(W-4));amp+=((au.paused?0:4)-amp)*.1;if(!au.paused)ph+=.08;
+let d='M2 '+h;for(let i=2;i<x;i+=3)d+='L'+i+' '+(h+amp*Math.sin(i/6.4-ph));
+a.setAttribute('d',d+'M'+x+' '+(h-10)+'v20');b.setAttribute('d','M'+Math.min(W-2,x+9)+' '+h+'H'+(W-2))})()}
+// обложка перелетает из мини-плеера
+const mc=mini.onclick;mini.onclick=e=>{const a=mcv.getBoundingClientRect(),was=sw;mc(e);if(was||e.target.closest('button'))return;
+const r=fcv.getBoundingClientRect(),top=r.top-full.getBoundingClientRect().top,g=fcv.cloneNode(true);g.removeAttribute('id');
+Object.assign(g.style,{position:'fixed',margin:0,zIndex:99,pointerEvents:'none',transformOrigin:'0 0',left:r.left+'px',top:top+'px',width:r.width+'px',height:r.height+'px'});
+document.body.append(g);fcv.style.opacity=0;
+g.animate([{transform:`translate(${a.left-r.left}px,${a.top-top}px) scale(${a.width/r.width})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,0,0,1)'}).onfinish=()=>{g.remove();fcv.style.opacity=''}};
+// морфинг загрузки и анимация названия
+const pl0=play;let seq=0;play=async(i,a)=>{const k=++seq;document.body.classList.add('buf');const p=pl0(i,a);ft.classList.remove('vf');void ft.offsetWidth;ft.classList.add('vf');try{await p}finally{if(k==seq)document.body.classList.remove('buf')}};
+window.backP=p=>{if(!full.classList.contains('open'))return;full.style.transition=p?'none':'';full.style.transform=p?`translateY(${p*12}%) scale(${1-p*.1})`:''};
+
+// текст по слогам: тайминги LyricsPlus, иначе примерная разбивка строк LRCLIB
+const SYL=/[^аеёиоуыэюяaeiouy\s]*[аеёиоуыэюяaeiouy]+(?:[^аеёиоуыэюяaeiouy\s]+(?=\s|$))?\s*|\S+\s*/gi,
+synth=(x,i,a)=>{if(x.w)return;const p=x.s.match(SYL)||[x.s],len=p.join('').length,all=Math.min((a[i+1]?a[i+1].t:x.t+4)-x.t,p.length*.42)||1;let t=x.t;x.w=p.map(s=>{const d=all*s.length/len,o={t,d,s};t+=d;return o})},
+lf0=lyFetch;
+lyFetch=async t=>{if(LY[t.id]!==undefined)return LY[t.id];const{a,n}=lyQ(t);
+ if(a&&n)for(const h of['lyricsplus.binimum.org','lyricsplus.atomix.one','lyricsplus.prjktla.workers.dev']){
+  try{const j=await Promise.race([jget('https://'+h+'/v2/lyrics/get?title='+enc(n)+'&artist='+enc(a)+'&duration='+Math.round(t.dur)),new Promise((_,no)=>setTimeout(no,5000))]);
+   const sync=(j.lyrics||[]).filter(l=>l.text).map(l=>({t:l.time/1000,s:l.text,w:l.syllabus&&l.syllabus.some(y=>y.duration)?l.syllabus.map(y=>({t:y.time/1000,d:y.duration/1000,s:y.text})):null}));
+   if(!sync.length||!sync.some(l=>l.t))continue;sync.forEach(synth);return LY[t.id]={sync,plain:'',src:'LyricsPlus'}}catch(e){}}
+ const r=await lf0(t);if(r&&r.sync)r.sync.forEach(synth);return r};
+(function fill(){requestAnimationFrame(fill);if(!lyo||!lyT||!full.classList.contains('open'))return;lyTick();
+ const c=au.currentTime;ly.querySelectorAll('p.on span').forEach(e=>e.style.setProperty('--f',Math.min(100,Math.max(0,(c-e.dataset.s)/(e.dataset.d||.01)*100))+'%'))})();
 </script></body></html>
